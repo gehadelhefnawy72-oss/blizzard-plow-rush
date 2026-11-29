@@ -143,6 +143,11 @@ canvas#c{position:fixed;inset:0;display:block}
 .pinl{font-weight:800;font-size:12px;opacity:.75;margin:10px 0 4px}
 .cgrid.pin{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 .pinb{border-color:var(--yl);box-shadow:0 0 14px rgba(255,210,63,.45)}
+.adb{position:absolute;display:none;left:max(10px,env(safe-area-inset-left));min-width:128px;height:42px;border-radius:21px;border:2px solid #fff2b8;background:linear-gradient(#ffd23f,#ff9a1f);color:#2a1300;font:900 13px inherit;font-family:inherit;padding:0 14px;box-shadow:0 0 14px rgba(255,200,58,.6)}
+#bAdX2{bottom:14px}#bAdUn{bottom:64px}
+#pLang{max-width:380px}
+.lgb{display:flex;align-items:center;gap:12px;width:100%;margin:8px 0;padding:12px 14px;border-radius:14px;border:2px solid rgba(214,236,255,.25);background:rgba(214,236,255,.08);color:var(--ice);font:800 17px inherit;font-family:inherit;text-align:start;pointer-events:auto}
+.lgb.cur{border-color:var(--yl);background:rgba(255,210,63,.18)}
 </style>
 </head>
 <body>
@@ -176,12 +181,14 @@ canvas#c{position:fixed;inset:0;display:block}
   <div id="joyzone"><div id="jbase"><div id="jknob"></div></div></div>
   <button id="bFreeze">❄<small></small></button>
   <button id="bNitro">NITRO</button>
+  <button id="bAdUn" class="adb"></button><button id="bAdX2" class="adb"></button>
 </div>
 <div class="modal" id="mShop"><div class="panel" id="pShop"></div></div>
 <div class="modal" id="mCity"><div class="panel" id="pCity"></div></div>
 <div class="modal" id="mDone"><div class="panel" id="pDone"></div></div>
 <div class="modal" id="mTour"><div class="panel" id="pTour"></div></div>
 <div class="modal" id="mDaily"><div class="panel" id="pDaily"></div></div>
+<div class="modal" id="mLang"><div class="panel" id="pLang"></div></div>
 </div>
 
 <script>
@@ -202,6 +209,8 @@ const mapDims=i=>{const t=Math.floor(i/5);return[Math.min(6,3+Math.ceil(t/2)),Ma
 const isRoad=(x,y)=>x>=0&&y>=0&&x<WW&&y<WH&&((x%PX)<RW||(y%PY)<RW);
 let BLK=[];
 const MEL={x:695,y:495,r:104};
+const RIVAL={first:18,respawn:45,speed:150,perCity:1.4,maxBonus:70}; /* rival bulldozer balance: first spawn (s), respawn after crush (s), base speed, +speed per city, max bonus */
+const ADS_ENABLED=false; /* Rewarded-ad buttons stay hidden until you set this to true (after passing the first Poki test) */
 
 /* ================= data ================= */
 const CITIES=[['New York','نيويورك','USA',0],['Boston','بوسطن','USA',0],['Philadelphia','فيلادلفيا','USA',0],['Chicago','شيكاغو','USA',2],['Detroit','ديترويت','USA',2],
@@ -270,6 +279,11 @@ const nextUnlockMs=()=>LAUNCH+dayNum()*864e5-srvNow();
 const cmult=i=>(1+i*.4)*(1+Math.floor(i/50)*.25);
 let NC=100;const CN=[],CC=[],CTH=[];
 function ensureCities(n){for(let i=CN.length;i<n;i++){const c=CITIES[i%NBASE],lap=Math.floor(i/NBASE),sf=lap?' · '+(lap+1):'';CN.push([c[0]+sf,c[1]+sf]);CC.push(c[2]);CTH.push(c[3])}}
+const CNT={
+es:{'New York':'Nueva York','Philadelphia':'Filadelfia','Quebec City':'Ciudad de Quebec','Reykjavik':'Reikiavik','Dublin':'Dublín','Edinburgh':'Edimburgo','London':'Londres','Brussels':'Bruselas','Paris':'París','Lisbon':'Lisboa','Rome':'Roma','Milan':'Milán','Zurich':'Zúrich','Vienna':'Viena','Munich':'Múnich','Prague':'Praga','Warsaw':'Varsovia','Krakow':'Cracovia','Copenhagen':'Copenhague','Stockholm':'Estocolmo','Gothenburg':'Gotemburgo','Tallinn':'Tallin','Saint Petersburg':'San Petersburgo','Moscow':'Moscú','Kyiv':'Kiev','Istanbul':'Estambul','Tehran':'Teherán','Tashkent':'Taskent','Bishkek':'Biskek','Ulaanbaatar':'Ulán Bator','Beijing':'Pekín','Seoul':'Seúl','Tokyo':'Tokio','North Pole Station':'Estación Polo Norte','Arctic Empire HQ':'Sede del Imperio Ártico'},
+pt:{'New York':'Nova York','Philadelphia':'Filadélfia','Quebec City':'Cidade de Quebec','Edinburgh':'Edimburgo','London':'Londres','Brussels':'Bruxelas','Lisbon':'Lisboa','Rome':'Roma','Milan':'Milão','Zurich':'Zurique','Vienna':'Viena','Munich':'Munique','Prague':'Praga','Warsaw':'Varsóvia','Krakow':'Cracóvia','Copenhagen':'Copenhague','Stockholm':'Estocolmo','Gothenburg':'Gotemburgo','Helsinki':'Helsinque','Saint Petersburg':'São Petersburgo','Moscow':'Moscou','Kyiv':'Kiev','Istanbul':'Istambul','Tehran':'Teerã','Ulaanbaatar':'Ulan Bator','Beijing':'Pequim','Seoul':'Seul','Tokyo':'Tóquio','North Pole Station':'Estação Polo Norte','Arctic Empire HQ':'Sede do Império Ártico'},
+fr:{'Philadelphia':'Philadelphie','Quebec City':'Québec','Montreal':'Montréal','Edinburgh':'Édimbourg','London':'Londres','Brussels':'Bruxelles','Lisbon':'Lisbonne','Vienna':'Vienne','Warsaw':'Varsovie','Krakow':'Cracovie','Copenhagen':'Copenhague','Gothenburg':'Göteborg','Saint Petersburg':'Saint-Pétersbourg','Moscow':'Moscou','Kyiv':'Kiev','Tehran':'Téhéran','Tashkent':'Tachkent','Bishkek':'Bichkek','Ulaanbaatar':'Oulan-Bator','Irkutsk':'Irkoutsk','Yakutsk':'Iakoutsk','Murmansk':'Mourmansk','Beijing':'Pékin','Seoul':'Séoul','North Pole Station':'Station du pôle Nord','Arctic Empire HQ':"Quartier général de l'Empire arctique"}};
+const cname=i=>{const l=S.lang,e=CN[i];if(l==='ar')return e[1];const m=CNT[l];if(m){const k=e[0].split(' · ')[0];if(m[k])return m[k]+e[0].slice(k.length)}return e[0]};
 function refreshUnlock(){NC=unlockedFor(dayNum());ensureCities(NC)}
 refreshUnlock();
 const TH=[
@@ -281,7 +295,9 @@ const TH=[
  {road:'#40444c',gr:'#2e3138',b:['#d9a6b4','#9cc7a5','#e7d28c','#8fb0d6','#c98f8f'],r:'#3c5a4a',cars:['police','suv','bus']},
  {road:'#3a4047',gr:'#292e34',b:['#6f7f88','#58727a','#7d8d96','#4b616b','#8a9aa3'],r:'#2b3b43',cars:['taxi','suv','sport']},
  {road:'#3a4a60',gr:'#273447',b:['#7fb4d6','#5f9cc4','#a3cde6','#4b86ad','#8fbfdc'],r:'#2a4b66',cars:['suv','police','bus','sport']}];
-const CT={sport:[70,34,['#e23b3b','#2e7be8','#f2a31d','#8e44ff']],bus:[112,42,['#ffc21f']],police:[74,36,['#f4f6fa']],taxi:[72,36,['#ffd21f']],suv:[78,40,['#2f9d6a','#556b88','#b04a2a','#d0d6de']],ambulance:[80,38,['#f4f6fa']],school:[116,42,['#ffb800']]};
+const CT={sport:[70,34,['#e23b3b','#2e7be8','#f2a31d','#8e44ff']],bus:[112,42,['#ffc21f']],police:[74,36,['#f4f6fa']],taxi:[72,36,['#ffd21f']],suv:[78,40,['#2f9d6a','#556b88','#b04a2a','#d0d6de']],ambulance:[80,38,['#f4f6fa']],school:[116,42,['#ffb800']],gold:[74,34,['#ffc61a']],van:[90,42,['#e8e8e8','#4aa3ff','#ff6b6b']],pickup:[78,38,['#c0392b','#16a085','#f39c12']],mini:[56,32,['#ff69b4','#7fdbff','#ffdc00','#2ecc40']]};
+const RIVC=[['#7a1010','#d62828'],['#3a1a6e','#8e44ff'],['#6e3a10','#ff8a1f'],['#6b5200','#ffc61a']]; /* rival look changes every 25 cities */
+const VIPM={police:2,ambulance:2,school:2,gold:5};
 const UP=[
  {id:'blade',ic:'↔️',base:40,g:1.55},{id:'tank',ic:'🛢️',base:60,g:1.55},{id:'engine',ic:'🏎️',base:80,g:1.6},
  {id:'heat',ic:'🔥',base:150,g:1.7},{id:'melter',ic:'⚙️',base:100,g:1.55},{id:'magnet',ic:'🧲',base:120,g:1.5},
@@ -295,12 +311,36 @@ ar:{shop:'الترقيات',cities:'المدن',cleared:'تم تنظيف',tank:'
 ms:{rescue:n=>`أنقذ ${n} سيارات`,gift:n=>`افتح ${n} هدايا غامضة`,smash:n=>`حطّم ${n} صخور جليدية`,earn:n=>`اكسب $${fmt(n)}`,city:n=>`نظّف ${n} ${n>1?'مدن':'مدينة'}`},
  up:{blade:['عرض الشفرة','جرافة أعرض تكشط أكثر في كل مرور'],tank:['سعة الخزان','احمل ثلجاً أكثر في كل رحلة'],engine:['المحرك والنيترو','سرعة وقوة ونيترو أطول'],heat:['الشفرة الحرارية','تذيب الصخور الجليدية فوراً'],melter:['سرعة الصهر','حوّل الثلج إلى مال أسرع'],magnet:['مغناطيس العملات','اجذب العملات والألماس والمكافآت'],helper:['كاسحة آلية مساعدة','كاسحة ذكية تنظف الثلج لك'],value:['قيمة الثلج','+25% مال لكل وحدة ثلج'],freeze:['تجميد العاصفة','أوقف تساقط الثلج 15 ثانية (اضغط ❄)'],gold:['الذهب المدفون','ذهب وألماس أكثر تحت الثلج']}}};
 
+/* ===== extra keys + 5 languages (en, ar, es, pt, fr) ===== */
+Object.assign(I18.en,{riv:'RIVAL PLOW! Crush it with NITRO!',rivHit:'RIVAL CRUSHED!',rivSteal:'RIVAL STOLE A CAR!',goldStorm:'GOLDEN SNOWSTORM! x3 CASH!',vipG:'GOLDEN VIP x5!',boom:'BOOM!',barrelHint:'Hit it with NITRO!',adX2:'x2 Cash',adUnload:'Unload now',evolve:'PLOW UPGRADED!',langT:'Language',curCity:'Your current city',latest:'Latest unlocked',allCities:'All cities (from 1)'});
+Object.assign(I18.ar,{riv:'جرافة منافسة! حطّمها بالنيترو!',rivHit:'تم تحطيم المنافس!',rivSteal:'المنافس سرق سيارة!',goldStorm:'عاصفة الثلج الذهبي! أرباح x3!',vipG:'سيارة VIP ذهبية x5!',boom:'بوم!',barrelHint:'اصدمه بالنيترو!',adX2:'أرباح x2',adUnload:'تفريغ فوري',evolve:'تمت ترقية الكاسحة!',langT:'اللغة',curCity:'مدينتك الحالية',latest:'آخر مدينة مفتوحة',allCities:'كل المدن (من 1)'});
+I18.es=Object.assign({},I18.en,{shop:'Mejoras',cities:'Ciudades',cleared:'Limpio',tank:'Tanque',nitro:'Nitro',max:'MÁX',next:'Siguiente ciudad',combo:'COMBO DE RESCATE',bliz:'¡VIENE UNA VENTISCA!',chest:'¡CAYÓ UN COFRE DORADO!',chestOn:'MODO ORO',done:'¡CIUDAD LIMPIA!',rotA:'ROTACIÓN AUTO',rotL:'HORIZONTAL',rotP:'VERTICAL',nextOpen:'Ciudad desbloqueada:',lockHint:'Limpia la ciudad {n} al 100% para desbloquear esta',bonus:'Bono de limpieza',locked:'Bloqueada',tankFull:'TANQUE LLENO — ¡descarga en el fundidor!',needHeat:'¡Necesitas Pala Térmica o Nitro!',rescued:'Coches rescatados',goal:'¡Despeja la nieve, libera los coches y fúndela por dinero!',goal2:'Meta: despeja las calles y libera todos los coches',frozen:'¡TORMENTA CONGELADA!',recharge:'Espera',again:'Jugar otra vez',arctic:'¡Dominas el Imperio Ártico!',cars:'Coches',time:'Tiempo',earned:'Dinero',lvl:'Nv',boss:'¡JEFE DE VENTISCA! ¡Vence al reloj por el premio gordo!',bossTag:'JEFE',timeUp:'¡SE ACABÓ EL TIEMPO! Premio perdido: ¡termina la ciudad!',tUp:'TIEMPO',jackpot:'Premio del jefe',bossWin:'¡JEFE DERROTADO!',giftCash:'REGALO SORPRESA: ¡DINERO!',giftNit:'REGALO SORPRESA: ¡NITRO GRATIS!',giftSpd:'REGALO SORPRESA: ¡SUPERVELOCIDAD!',autoNit:'Nitro gratis',superSpd:'Supervelocidad',vip:'¡RESCATE VIP x2!',daily:'Recompensas diarias',streak:'Racha',claim:'Reclamar',claimed:'Reclamado',missions:'Misiones diarias',dailyGot:'¡Recompensa reclamada!',freeUp:'Mejora gratis',plow:'Nivel de quitanieves',
+ms:{rescue:n=>`Rescata ${n} coches`,gift:n=>`Abre ${n} regalos sorpresa`,smash:n=>`Destruye ${n} rocas de hielo`,earn:n=>`Gana $${fmt(n)}`,city:n=>`Limpia ${n} ${n>1?'ciudades':'ciudad'}`},
+up:{blade:['Ancho de pala','Una pala más ancha limpia más por pasada'],tank:['Tanque de nieve','Lleva más nieve por viaje'],engine:['Motor y nitro','Más rápido, más fuerte, nitro más largo'],heat:['Pala térmica','Funde rocas de hielo al instante'],melter:['Velocidad del fundidor','Convierte la nieve en dinero más rápido'],magnet:['Imán de monedas','Atrae monedas, gemas y recompensas'],helper:['Quitanieves robot','Un robot limpia la nieve por ti'],value:['Valor de la nieve','+25% de dinero por unidad de nieve'],freeze:['Congelar tormenta','Detén la nevada 15 s (toca ❄)'],gold:['Oro enterrado','Más oro y diamantes bajo la nieve']},
+riv:'¡QUITANIEVES RIVAL! ¡Aplástalo con NITRO!',rivHit:'¡RIVAL APLASTADO!',rivSteal:'¡EL RIVAL ROBÓ UN COCHE!',goldStorm:'¡TORMENTA DE NIEVE DORADA! ¡GANANCIAS x3!',vipG:'¡VIP DORADO x5!',boom:'¡BUM!',barrelHint:'¡Golpéalo con NITRO!',adX2:'Dinero x2',adUnload:'Descargar ya',evolve:'¡QUITANIEVES MEJORADO!',langT:'Idioma',curCity:'Tu ciudad actual',latest:'Última desbloqueada',allCities:'Todas las ciudades (desde 1)'});
+I18.pt=Object.assign({},I18.en,{shop:'Melhorias',cities:'Cidades',cleared:'Limpo',tank:'Tanque',nitro:'Nitro',max:'MÁX',next:'Próxima cidade',combo:'COMBO DE RESGATE',bliz:'TEMPESTADE DE NEVE A CAMINHO!',chest:'BAÚ DOURADO CAIU!',chestOn:'MODO OURO',done:'CIDADE LIMPA!',rotA:'GIRO AUTOMÁTICO',rotL:'PAISAGEM',rotP:'RETRATO',nextOpen:'Cidade desbloqueada:',lockHint:'Limpe a cidade {n} a 100% para desbloquear esta',bonus:'Bônus de limpeza',locked:'Bloqueada',tankFull:'TANQUE CHEIO — descarregue no derretedor!',needHeat:'Precisa de Lâmina Térmica ou Nitro!',rescued:'Carros resgatados',goal:'Limpe a neve, liberte os carros e derreta tudo por dinheiro!',goal2:'Meta: limpe as ruas e liberte todos os carros',frozen:'TEMPESTADE CONGELADA!',recharge:'Aguarde',again:'Jogar de novo',arctic:'Você domina o Império Ártico!',cars:'Carros',time:'Tempo',earned:'Dinheiro',lvl:'Nv',boss:'CHEFE DA TEMPESTADE! Vença o relógio pelo prêmio máximo!',bossTag:'CHEFE',timeUp:'TEMPO ESGOTADO! Prêmio perdido - termine a cidade!',tUp:'TEMPO',jackpot:'Prêmio do chefe',bossWin:'CHEFE DERROTADO!',giftCash:'PRESENTE SURPRESA: DINHEIRO!',giftNit:'PRESENTE SURPRESA: NITRO GRÁTIS!',giftSpd:'PRESENTE SURPRESA: SUPER VELOCIDADE!',autoNit:'Nitro grátis',superSpd:'Super velocidade',vip:'RESGATE VIP x2!',daily:'Recompensas diárias',streak:'Sequência',claim:'Resgatar',claimed:'Resgatado',missions:'Missões diárias',dailyGot:'Recompensa resgatada!',freeUp:'Melhoria grátis',plow:'Nível do limpa-neve',
+ms:{rescue:n=>`Resgate ${n} carros`,gift:n=>`Abra ${n} presentes surpresa`,smash:n=>`Quebre ${n} rochas de gelo`,earn:n=>`Ganhe $${fmt(n)}`,city:n=>`Limpe ${n} ${n>1?'cidades':'cidade'}`},
+up:{blade:['Largura da lâmina','Lâmina mais larga limpa mais por passada'],tank:['Tanque de neve','Carregue mais neve por viagem'],engine:['Motor e nitro','Mais rápido, mais forte, nitro mais longo'],heat:['Lâmina térmica','Derrete rochas de gelo na hora'],melter:['Velocidade do derretedor','Transforme neve em dinheiro mais rápido'],magnet:['Ímã de moedas','Atrai moedas, gemas e recompensas'],helper:['Limpa-neve robô','Um robô limpa a neve para você'],value:['Valor da neve','+25% de dinheiro por unidade de neve'],freeze:['Congelar tempestade','Pare a nevasca por 15 s (toque em ❄)'],gold:['Ouro enterrado','Mais ouro e diamantes sob a neve']},
+riv:'LIMPA-NEVE RIVAL! Esmague com NITRO!',rivHit:'RIVAL ESMAGADO!',rivSteal:'O RIVAL ROUBOU UM CARRO!',goldStorm:'TEMPESTADE DE NEVE DOURADA! GANHOS x3!',vipG:'VIP DOURADO x5!',boom:'BUM!',barrelHint:'Acerte com NITRO!',adX2:'Dinheiro x2',adUnload:'Descarregar já',evolve:'LIMPA-NEVE MELHORADO!',langT:'Idioma',curCity:'Sua cidade atual',latest:'Última desbloqueada',allCities:'Todas as cidades (a partir de 1)'});
+I18.fr=Object.assign({},I18.en,{shop:'Améliorations',cities:'Villes',cleared:'Déneigé',tank:'Réservoir',nitro:'Nitro',max:'MAX',next:'Ville suivante',combo:'COMBO DE SAUVETAGE',bliz:'TEMPÊTE DE NEIGE EN APPROCHE !',chest:'UN COFFRE DORÉ EST TOMBÉ !',chestOn:'MODE OR',done:'VILLE DÉNEIGÉE !',rotA:'ROTATION AUTO',rotL:'PAYSAGE',rotP:'PORTRAIT',nextOpen:'Ville débloquée :',lockHint:'Déneigez la ville {n} à 100 % pour débloquer celle-ci',bonus:'Bonus de déneigement',locked:'Verrouillée',tankFull:'RÉSERVOIR PLEIN — videz-le au fondoir !',needHeat:'Il faut la Lame chauffante ou le Nitro !',rescued:'Voitures sauvées',goal:"Déneigez, libérez les voitures et fondez la neige pour gagner de l'argent !",goal2:'Objectif : déneiger les rues et libérer toutes les voitures',frozen:'TEMPÊTE GELÉE !',recharge:'Patientez',again:'Rejouer',arctic:"Vous régnez sur l'Empire Arctique !",cars:'Voitures',time:'Temps',earned:'Argent',lvl:'Niv',boss:'BOSS DE LA TEMPÊTE ! Battez la montre pour le jackpot !',bossTag:'BOSS',timeUp:'TEMPS ÉCOULÉ ! Jackpot perdu - terminez la ville !',tUp:'TEMPS',jackpot:'Jackpot du boss',bossWin:'BOSS VAINCU !',giftCash:'CADEAU SURPRISE : ARGENT !',giftNit:'CADEAU SURPRISE : NITRO GRATUIT !',giftSpd:'CADEAU SURPRISE : SUPER VITESSE !',autoNit:'Nitro gratuit',superSpd:'Super vitesse',vip:'SAUVETAGE VIP x2 !',daily:'Récompenses quotidiennes',streak:'Série',claim:'Récupérer',claimed:'Récupéré',missions:'Missions quotidiennes',dailyGot:'Récompense récupérée !',freeUp:'Amélioration gratuite',plow:'Niveau du chasse-neige',
+ms:{rescue:n=>`Sauvez ${n} voitures`,gift:n=>`Ouvrez ${n} cadeaux surprise`,smash:n=>`Brisez ${n} rochers de glace`,earn:n=>`Gagnez $${fmt(n)}`,city:n=>`Déneigez ${n} ${n>1?'villes':'ville'}`},
+up:{blade:['Largeur de lame','Une lame plus large déneige plus à chaque passage'],tank:['Réservoir de neige','Transportez plus de neige par trajet'],engine:['Moteur & nitro','Plus rapide, plus puissant, nitro plus long'],heat:['Lame chauffante','Fait fondre les rochers de glace instantanément'],melter:['Vitesse du fondoir','Transformez la neige en argent plus vite'],magnet:['Aimant à pièces','Attire pièces, gemmes et récompenses'],helper:['Chasse-neige robot','Un robot déneige pour vous'],value:['Valeur de la neige',"+25 % d'argent par unité de neige"],freeze:['Gel de tempête','Arrête la neige pendant 15 s (touchez ❄)'],gold:['Or enfoui',"Plus d'or et de diamants sous la neige"]},
+riv:'CHASSE-NEIGE RIVAL ! Écrasez-le au NITRO !',rivHit:'RIVAL ÉCRASÉ !',rivSteal:'LE RIVAL A VOLÉ UNE VOITURE !',goldStorm:'TEMPÊTE DE NEIGE DORÉE ! GAINS x3 !',vipG:'VIP DORÉ x5 !',boom:'BOUM !',barrelHint:'Frappez-le au NITRO !',adX2:'Argent x2',adUnload:'Vider maintenant',evolve:'CHASSE-NEIGE AMÉLIORÉ !',langT:'Langue',curCity:'Votre ville actuelle',latest:'Dernière débloquée',allCities:'Toutes les villes (dès 1)'});
+
+Object.assign(I18.en,{tipRival:'The red RIVAL steals your cars! Hold NITRO and ram it!',tipBarrel:'Barrels & giant snowballs: hit them with NITRO to blast the street clean!',tipGold:'Golden & blue snow pays x3 — sweep it fast!',tipVip:'Golden car = VIP x5 + super speed!'});
+Object.assign(I18.ar,{tipRival:'الجرافة الحمرا بتسرق سياراتك! اضغط نيترو واصدمها!',tipBarrel:'البراميل وكرات الثلج: اصدمها بالنيترو لتنظيف الشارع دفعة واحدة!',tipGold:'الثلج الذهبي والأزرق بيدي x3 — اكسحه بسرعة!',tipVip:'السيارة الذهبية = VIP x5 وسرعة خارقة!'});
+Object.assign(I18.es,{tipRival:'¡El RIVAL rojo te roba coches! ¡Mantén NITRO y embístelo!',tipBarrel:'Barriles y bolas de nieve: ¡golpéalos con NITRO para limpiar la calle!',tipGold:'¡La nieve dorada y azul paga x3: límpiala rápido!',tipVip:'¡Coche dorado = VIP x5 + supervelocidad!'});
+Object.assign(I18.pt,{tipRival:'O RIVAL vermelho rouba seus carros! Segure NITRO e bata nele!',tipBarrel:'Barris e bolas de neve: acerte com NITRO para limpar a rua!',tipGold:'Neve dourada e azul paga x3 — limpe rápido!',tipVip:'Carro dourado = VIP x5 + super velocidade!'});
+Object.assign(I18.fr,{tipRival:'Le RIVAL rouge vole vos voitures ! Maintenez NITRO et percutez-le !',tipBarrel:'Barils et boules de neige : frappez au NITRO pour déneiger la rue !',tipGold:'La neige dorée et bleue rapporte x3 — déneigez vite !',tipVip:'Voiture dorée = VIP x5 + super vitesse !'});
+function tipOnce(k){if(!S.seen)S.seen={};if(S.seen[k]||!R)return;S.seen[k]=1;R.tip=TX()['tip'+k[0].toUpperCase()+k.slice(1)];R.tipT=7;save()}
+
 /* ================= save ================= */
 const KEY='snowplow_empire_v1';
-const S={money:0,up:{},city:0,maxCity:0,lang:'en',sound:true,rescued:0,streak:0,lastDay:'',dClaim:false,dm:null,tot:0,bw:[],combos:0,tok:'',pn:'',pnSet:false,pAsk:false,lu:0};
+const S={money:0,up:{},city:0,maxCity:0,lang:'en',sound:true,rescued:0,streak:0,lastDay:'',dClaim:false,dm:null,tot:0,bw:[],combos:0,tok:'',pn:'',pnSet:false,pAsk:false,lu:0,rot:1,rotV:0,seen:{}};
 UP.forEach(u=>S.up[u.id]=0);
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){for(const k in d)if(k!=='up')S[k]=d[k];if(d.up)for(const k in d.up)S.up[k]=d.up[k]}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+if(!S.rotV){S.rot=1;S.rotV=1} /* one-time: default to landscape (16:9) like the scrap game; player can still switch with the rotate button */
 const TX=()=>I18N_();const I18N_=()=>I18[S.lang]||I18.en;
 const L=id=>S.up[id]|0;
 const LE=id=>{const l=S.up[id]|0;return l<=10?l:10+(l-10)*.5}; /* levels past 10 give half effect on speed/size stats so the game stays controllable */
@@ -349,11 +389,12 @@ function setMap(i){
  snow=new Uint8Array(GX*GY);roadM=new Uint8Array(GX*GY);
 }
 const paintCell=(ci,cj)=>sg.drawImage(texC,(ci*CS)%TS,(cj*CS)%TS,CS,CS,ci*CS,cj*CS,CS,CS);
+const paintSpecial=(ci,cj,k)=>{paintCell(ci,cj);sg.fillStyle=k===2?'rgba(255,196,40,.82)':'rgba(60,160,255,.72)';sg.fillRect(ci*CS,cj*CS,CS,CS)};
 
 /* ================= state ================= */
 let W=0,H=0,dpr=1,Q=1,zoom=1,paused=false,lastT=0,fpsEma=16,slowN=0;
-let city=null,R=null,T=null,HELP=null;
-let cars=[],boulders=[],treas=[],gifts=[],picks=[],parts=[],texts=[],trees=[],lamps=[],chest=null,flakes=[];
+let city=null,R=null,T=null,HELP=null,RVL=null,X2T=0,GOLDN=0,tierSeen=-1;
+let cars=[],boulders=[],barrels=[],snowmen=[],treas=[],gifts=[],picks=[],parts=[],texts=[],trees=[],lamps=[],chest=null,flakes=[];
 const cam={x:0,y:0},K={up:0,down:0,left:0,right:0,space:0,nitB:0};
 const joy={on:false,id:-1,ang:0,mag:0,bx:0,by:0};
 
@@ -464,16 +505,21 @@ function roadSpot(minD,list){
 }
 function mkCar(x,y,a,type){const d=CT[type];return{x,y,a,type,col:d[2][Math.floor(rnd()*d[2].length)],L:d[0],W:d[1],st:0,v:0,t:0,ph:rnd()*6,r:Math.max(28,d[0]*.42)}}
 function spawnEntities(){
- cars=[];boulders=[];treas=[];gifts=[];picks=[];parts=[];texts=[];chest=null;
+ cars=[];boulders=[];barrels=[];snowmen=[];treas=[];gifts=[];picks=[];parts=[];texts=[];chest=null;
  const th=TH[city.theme],num=city.i+1;
  const n=Math.min(20,(num<=5?3:num<=15?6:num<=29?8:num<60?10:num<85?11:12)+Math.floor((MC*MR-9)/3)+(num>3?Math.floor(rnd()*3):0));
  let base=th.cars;if(num<=5){base=th.cars.filter(t=>t==='sport'||t==='suv'||t==='taxi');if(!base.length)base=['suv','sport']}
  const specials=['police','ambulance','school'],pool=base.slice();
- if(num>=16)pool.push('ambulance','school');if(num>=30)pool.push('ambulance','school','police');
+ if(num>=4)pool.push('van','pickup','mini');if(num>=8)pool.push('ambulance','school');if(num>=30)pool.push('ambulance','school','police');
   const md=n>8?130:170;
- for(let k=0;k<n;k++){const p=roadSpot(md,cars);const type=k<2?base[k%base.length]:(num>=16&&k<5)?specials[k-2]:pool[Math.floor(rnd()*pool.length)];cars.push(mkCar(p.x,p.y,p.a,type))}
+ for(let k=0;k<n;k++){const p=roadSpot(md,cars);const type=k<2?base[k%base.length]:(num>=6&&k<5)?specials[k-2]:pool[Math.floor(rnd()*pool.length)];cars.push(mkCar(p.x,p.y,p.a,type))}
+ {const ngd=num>=3?(num>=40?2:1):0;for(let k=0;k<ngd;k++){if(k===0&&num<8&&rnd()<.4)continue;const p=roadSpot(md,cars);cars.push(mkCar(p.x,p.y,p.a,'gold'))}}
  const nb=city.i<3?0:Math.min(12,1+Math.floor(city.i/6));
  for(let k=0;k<nb;k++){const p=roadSpot(150,cars.concat(boulders));const rad=30+rnd()*16,pts=[];for(let q=0;q<9;q++)pts.push(.82+rnd()*.3);boulders.push({x:p.x,y:p.y,r:rad,pts,hard:city.hard,ph:rnd()*6})}
+ const nbr=city.i<2?0:Math.min(6,1+Math.floor(city.i/8));
+ for(let k=0;k<nbr;k++){const p=roadSpot(150,cars.concat(boulders,barrels));const ball=k%2===1;barrels.push({x:p.x,y:p.y,r:ball?34:26,k:ball?'ball':'fuel',ph:rnd()*6})}
+ const nsm=Math.min(8,2+Math.floor(city.i/10));
+ for(let k=0;k<nsm;k++){const p=roadSpot(100,cars.concat(boulders,barrels,snowmen));snowmen.push({x:p.x,y:p.y,ph:rnd()*6})}
  const nt=Math.min(40,Math.round(5*(1+.6*LE('gold'))));
  for(let k=0;k<nt;k++){const p=roadSpot(60,cars.concat(boulders,treas));treas.push({x:p.x,y:p.y,gem:rnd()<.35})}
  const ng=4+Math.min(4,Math.floor(city.i/12));
@@ -483,11 +529,11 @@ function startCity(i){
  i=clamp(i|0,0,NC-1);S.city=i;setMap(i);
  const light=i%3,boss=(i+1)%10===0;
  city={i,name:CN[i],cc:CC[i],theme:CTH[i],mult:cmult(i),dens:1+Math.floor(i/50)*.15,pack:Math.floor(i/50),light,night:light===2,boss,hard:Math.min(MAXL,(i<30?1:i<60?2:i<85?3:4)+Math.max(0,Math.floor(i/50)-1)),goal:Math.min(.8,.45+i*.008),bossTime:240-Math.min(54,Math.floor(i/10)*6)+(mapDims(i)[0]*mapDims(i)[1]-9)*6,bossRate:14+i*.25,gr:'#2b2e35',rd:'#3a3d45'};
- R={t:0,nitro:100,tank:0,combo:0,comboT:0,chestT:0,freezeT:0,freezeCd:0,blizT:boss?25:city.i<3?1e9:Math.max(70,125-city.i),blizOn:0,coinAcc:0,coinT:0,done:false,snowLeft:0,roadCells:0,unload:0,unGain:0,unT:0,fly:[],streak:0,streakT:0,hitT:0,shake:0,rescued:0,carsTotal:0,earned:0,clrRate:0,doneT:0,helpAcc:0,helpT:0,tankFullShown:0,regenAcc:0,autoNitT:0,speedT:0,bossT:boss?city.bossTime:0,bossFail:false,jack:0,_le:0};
+ R={rivT:city.i<2?1e9:RIVAL.first,goldT:city.i<1?1e9:55,gl:[],freed:0,t:0,nitro:100,tank:0,combo:0,comboT:0,chestT:0,freezeT:0,freezeCd:0,blizT:boss?25:city.i<3?1e9:Math.max(70,125-city.i),blizOn:0,coinAcc:0,coinT:0,done:false,snowLeft:0,roadCells:0,unload:0,unGain:0,unT:0,fly:[],streak:0,streakT:0,hitT:0,shake:0,rescued:0,carsTotal:0,earned:0,clrRate:0,doneT:0,helpAcc:0,helpT:0,tankFullShown:0,regenAcc:0,autoNitT:0,speedT:0,bossT:boss?city.bossTime:0,bossFail:false,jack:0,_le:0};
  T={x:MEL.x,y:MEL.y+155,a:PI/2,v:0,gear:0,nit:false,trk:0,beac:0};
  spawnEntities();R.carsTotal=cars.length;
  buildTex(light);buildBase();buildSnow();
- HELP=null;if(L('helper')>0)spawnHelper();
+ HELP=null;RVL=null;if(L('helper')>0)spawnHelper();
  flakes=[];for(let k=0;k<140;k++)flakes.push({x:rnd(),y:rnd(),s:.4+rnd()*.9,d:rnd()*6});
  setZoom();cam.x=T.x-W/zoom/2;cam.y=T.y-H/zoom/2;
  $('mDone').classList.remove('open');
@@ -509,12 +555,12 @@ const maxBase=()=>245+LE('engine')*24;
 const bladeW=()=>(64+LE('blade')*17+28*easyF())*(R.chestT>0?1.7:1);
 const tankCap=()=>200+L('tank')*110+80*easyF();
 const magnetR=()=>55+LE('magnet')*38;
-const earnMul=()=>city.mult*(R.chestT>0?3:1);
+const earnMul=()=>city.mult*(R.chestT>0?3:1)*(X2T>0?2:1);
 const unitVal=()=>earnMul()*(1+.25*L('value'));
 const comboMul=c=>c>=8?10:c>=5?5:c>=3?3:c>=2?2:1;
 function clr(x,y){
  const ci=Math.floor(x/CS),cj=Math.floor(y/CS);if(ci<0||cj<0||ci>=GX||cj>=GY)return 0;
- const i=cj*GX+ci;if(!snow[i])return 0;snow[i]=0;R.snowLeft--;
+ const i=cj*GX+ci;const sv=snow[i];if(!sv)return 0;if(sv>1)GOLDN++;snow[i]=0;R.snowLeft--;
  sg.clearRect(ci*CS,cj*CS,CS,CS);sg.fillStyle='#a9c0e0';
  if(ci>0&&snow[i-1])sg.fillRect(ci*CS-3,cj*CS,3,CS);
  if(ci<GX-1&&snow[i+1])sg.fillRect((ci+1)*CS,cj*CS,3,CS);
@@ -540,13 +586,13 @@ function updateTruck(dt){
  const nitWanted=K.space||K.nitB||R.autoNitT>0;let thr=K.up-K.down*.7,steer=K.right-K.left;
  if(joy.on&&joy.mag>.12){const d=angDiff(T.a,joy.ang);steer=clamp(d*2.4,-1,1);thr=joy.mag>.2?clamp(1.25-Math.abs(d)*.45,.3,1):0}
  const freeN=R.chestT>0||R.autoNitT>0;const nit=!!nitWanted&&(R.nitro>1||freeN)&&(Math.abs(T.v)>20||thr>0);
- if(nit&&!T.nit){sWhoosh();R.shake=Math.max(R.shake,6);const c0=Math.cos(T.a),s0=Math.sin(T.a);for(let q=0;q<16;q++)P('flame',T.x-c0*48,T.y-s0*48,-c0*220+(rnd()-.5)*160,-s0*220+(rnd()-.5)*160,.4,6+rnd()*5,'#6fd8ff')}T.nit=nit;
+ if(nit&&!T.nit){sWhoosh();R.shake=Math.max(R.shake,6);const c0=Math.cos(T.a),s0=Math.sin(T.a);for(let q=0;q<16;q++)P('flame',T.x-c0*48,T.y-s0*48,-c0*220+(rnd()-.5)*160,-s0*220+(rnd()-.5)*160,.4,6+rnd()*5,TRL[plowTier()])}T.nit=nit;
  if(nit){if(!freeN)R.nitro=Math.max(0,R.nitro-36*dt)}else R.nitro=Math.min(100,R.nitro+(14+LE('engine')*3.5)*dt);
  const vmax=maxBase()*(nit?1.7:1)*(R.speedT>0?1.4:1),acc=(nit?950:500+LE('engine')*40)*(R.speedT>0?1.3:1);
  const target=thr>0?thr*vmax:thr*vmax*.6;
  if(thr!==0)T.v+=clamp(target-T.v,-acc*dt*1.5,acc*dt);else T.v*=Math.max(0,1-2.4*dt);
  T.a+=steer*3.1*dt*clamp(Math.abs(T.v)/140,.5,1)*(T.v<-5?-1:1);
- const dist=T.v*dt,steps=Math.max(1,Math.ceil(Math.abs(dist)/8)),sd=dist/steps;let nCl=0;
+ const dist=T.v*dt,steps=Math.max(1,Math.ceil(Math.abs(dist)/8)),sd=dist/steps;let nCl=0;GOLDN=0;
  for(let s=0;s<steps;s++){
   T.x+=Math.cos(T.a)*sd;T.y+=Math.sin(T.a)*sd;
   let hit=pushOut(T,T.x+Math.cos(T.a)*22,T.y+Math.sin(T.a)*22,25);hit=pushOut(T,T.x-Math.cos(T.a)*22,T.y-Math.sin(T.a)*22,25)||hit;
@@ -559,6 +605,12 @@ function updateTruck(dt){
    if(circPush(T,T.x+Math.cos(T.a)*20,T.y+Math.sin(T.a)*20,26,b.x,b.y,b.r*.95)||circPush(T,T.x-Math.cos(T.a)*20,T.y-Math.sin(T.a)*20,26,b.x,b.y,b.r*.95)){hit=true;
     if(R.hitT<=0){R.hitT=2.5;txt(b.x,b.y-b.r-18,TX().needHeat,'#8fe3ff',22)}}
   }
+  for(let bi=barrels.length-1;bi>=0;bi--){
+   const b=barrels[bi],fx=T.x+Math.cos(T.a)*50,fy=T.y+Math.sin(T.a)*50;
+   if(nit&&(Math.hypot(fx-b.x,fy-b.y)<b.r+34||Math.hypot(T.x-b.x,T.y-b.y)<b.r+30)){explodeBarrel(bi);continue}
+   if(circPush(T,T.x+Math.cos(T.a)*20,T.y+Math.sin(T.a)*20,26,b.x,b.y,b.r)||circPush(T,T.x-Math.cos(T.a)*20,T.y-Math.sin(T.a)*20,26,b.x,b.y,b.r)){hit=true;
+    if(R.hitT<=0){R.hitT=2.5;txt(b.x,b.y-b.r-18,TX().barrelHint,'#ffb36b',22)}}
+  }
   if(hit){if(Math.abs(T.v)>110){sThud();R.shake=Math.min(8,Math.abs(T.v)/40)}T.v*=.45}
   if(Math.abs(T.v)>12)nCl+=clearBlade(T.x,T.y,T.a,bladeW(),58);
  }
@@ -566,6 +618,7 @@ function updateTruck(dt){
  T.trk+=Math.abs(dist);
  if(T.trk>7&&Math.abs(T.v)>15){T.trk=0;const c=Math.cos(T.a),s=Math.sin(T.a);bg.fillStyle='rgba(8,10,16,.2)';
   [[-24,-19],[-24,19],[16,-19],[16,19]].forEach(w=>{bg.beginPath();bg.arc(T.x+c*w[0]-s*w[1],T.y+s*w[0]+c*w[1],3.2,0,TAU);bg.fill()})}
+ if(GOLDN>0){const gb=GOLDN*.4*unitVal();S.money+=gb;R.earned+=gb;S.tot=(S.tot||0)+gb;R.coinAcc+=gb;const c1=Math.cos(T.a),s1=Math.sin(T.a);for(let q=0;q<Math.min(6,GOLDN);q++)P('spark',T.x+c1*58+(rnd()-.5)*40,T.y+s1*58+(rnd()-.5)*40,(rnd()-.5)*160,(rnd()-.5)*160,.6,3+rnd()*2,rnd()<.5?'#ffd23f':'#6fd8ff');GOLDN=0}
  // collect snow
  if(nCl){
   const cap=tankCap();R.tank=Math.min(cap,R.tank+nCl*.2*(city.dens||1));
@@ -574,7 +627,7 @@ function updateTruck(dt){
   if(R.chestT>0||rnd()<.08){const off2=(rnd()-.5)*bladeW();P('spark',T.x+c*58-s*off2,T.y+s*58+c*off2,(rnd()-.5)*120,(rnd()-.5)*120,.55,3,'#ffd23f')}
  }
  R.clrRate+=(nCl/Math.max(dt,.001)-R.clrRate)*Math.min(1,dt*8);
- if(nit&&rnd()<.9){const c=Math.cos(T.a),s=Math.sin(T.a);P('flame',T.x-c*48,T.y-s*48,-c*160+(rnd()-.5)*40,-s*160+(rnd()-.5)*40,.3,6+rnd()*4,'#6fd8ff')}
+ if(nit&&rnd()<.9){const c=Math.cos(T.a),s=Math.sin(T.a);P('flame',T.x-c*48,T.y-s*48,-c*160+(rnd()-.5)*40,-s*160+(rnd()-.5)*40,.3,6+rnd()*4,TRL[plowTier()])}
  if(nit)R.shake=Math.max(R.shake,1.5);
  if(R.speedT>0&&rnd()<.7){const c=Math.cos(T.a),s=Math.sin(T.a);P('spark',T.x-c*40+(rnd()-.5)*30,T.y-s*40+(rnd()-.5)*30,-c*60,-s*60,.5,3+rnd()*3,rnd()<.5?'#ffd23f':'#fff3a0')}
  T.gear+=dt*(R.unload>0?9:2.2);
@@ -586,15 +639,66 @@ function smashBoulder(i){
 }
 function freeCar(c){
  c.st=1;c.t=0;R.rescued++;S.rescued++;R.combo++;R.comboT=8;if(R.combo===2)S.combos=(S.combos|0)+1;
- const vip=c.type==='police'||c.type==='ambulance'||c.type==='school',m=comboMul(R.combo),rew=45*earnMul()*m*(vip?2:1);coins(c.x,c.y,rew,vip?9:6,vip);sHorn();sparks(c.x,c.y,18,'#fff');
+ const vm=VIPM[c.type]||1,vip=vm>1,m=comboMul(R.combo),rew=45*earnMul()*m*vm;R.freed++;if(vip){R.speedT=Math.max(R.speedT,c.type==='gold'?12:7);if(c.type==='gold'){R.nitro=100;R.autoNitT=Math.max(R.autoNitT,4)}}coins(c.x,c.y,rew,vip?9:6,vip);sHorn();sparks(c.x,c.y,18,'#fff');
  confetti(c.x,c.y,vip?36:22);P('ring',c.x,c.y,0,0,.7,10,vip?'#ffd23f':'#9fe8ff');R.shake=Math.max(R.shake,vip?5:3);mis('rescue',1);
- txt(c.x,c.y-34,'+$'+fmt(rew),'#ffd23f',30);if(vip)txt(c.x,c.y-66,TX().vip,'#ff9ad5',22);
+ txt(c.x,c.y-34,'+$'+fmt(rew),'#ffd23f',30);if(vip){txt(c.x,c.y-66,c.type==='gold'?TX().vipG:TX().vip,c.type==='gold'?'#ffd23f':'#ff9ad5',24);txt(c.x,c.y-96,'⚡ '+TX().superSpd,'#9fe8ff',20)}
  if(m>=2||R.combo>=2){const e=$('combo');e.textContent=TX().combo+' x'+m+'!';e.classList.remove('show');void e.offsetWidth;e.classList.add('show')}
+}
+function updateSnowmen(dt){
+ for(let i=snowmen.length-1;i>=0;i--){const s=snowmen[i],fx=T.x+Math.cos(T.a)*46,fy=T.y+Math.sin(T.a)*46;
+  if(Math.hypot(fx-s.x,fy-s.y)<44||Math.hypot(T.x-s.x,T.y-s.y)<42){snowmen.splice(i,1);shards(s.x,s.y,18);sparks(s.x,s.y,14,'#ffffff');confetti(s.x,s.y,12);sGift();R.shake=Math.max(R.shake,4);
+   const v=60*earnMul();coins(s.x,s.y,v,5,rnd()<.3);txt(s.x,s.y-40,'⛄ +$'+fmt(v),'#ffffff',26);mis('smash',1)}}
+}
+function freeCarRival(c){c.st=1;c.t=0;R.freed++;R.combo=0;sHorn();txt(c.x,c.y-40,TX().rivSteal,'#ff6a6a',24);P('ring',c.x,c.y,0,0,.6,10,'#ff5a5a')}
+function smashRival(){
+ const r=RVL;if(!r)return;RVL=null;R.rivT=RIVAL.respawn;shards(r.x,r.y,34);sparks(r.x,r.y,36,'#ff8a3d');P('ring',r.x,r.y,0,0,.8,16,'#ff5a3d');sCrash();R.shake=Math.max(R.shake,12);mis('smash',1);
+ const v=300*earnMul()*(1+city.i*.02);coins(r.x,r.y,v,12,true);confetti(r.x,r.y,30);txt(r.x,r.y-40,'+$'+fmt(v),'#ffd23f',38);banner(TX().rivHit,2000);
+}
+function updateRival(dt){
+ if(!RVL){if(!R.done){R.rivT-=dt;if(R.rivT<=0){R.rivT=1e9;const p=roadSpot(300,[]);RVL={x:p.x,y:p.y,a:p.a,v:0,tx:p.x,ty:p.y,tt:0,stuck:0,ph:rnd()*6,pal:RIVC[Math.floor(city.i/25)%4]};banner(TX().riv,2600);tipOnce('rival');tone(300,.5,'sawtooth',.1,150)}}return}
+ const r=RVL;r.tt-=dt;
+ if(r.tt<=0||Math.hypot(r.tx-r.x,r.ty-r.y)<50||r.stuck>1){
+  r.tt=3.5;r.stuck=0;let best=1e9,bx=r.x,by=r.y;
+  for(const c of cars)if(c.st===0){const d=Math.hypot(c.x-r.x,c.y-r.y);if(d<best){best=d;bx=c.x;by=c.y}}
+  if(best>1e8||rnd()<.2){best=1e9;for(let n=0;n<45;n++){const ci=(rnd()*GX)|0,cj=(rnd()*GY)|0;if(snow[cj*GX+ci]){const d=Math.hypot(ci*CS-r.x,cj*CS-r.y);if(d<best){best=d;bx=ci*CS+6;by=cj*CS+6}}}}
+  r.tx=bx;r.ty=by}
+ const want=Math.atan2(r.ty-r.y,r.tx-r.x);r.a+=clamp(angDiff(r.a,want),-1,1)*2.8*dt;
+ const sp=RIVAL.speed+Math.min(RIVAL.maxBonus,city.i*RIVAL.perCity);r.v+=(sp-r.v)*Math.min(1,dt*3);
+ const ox=r.x,oy=r.y;r.x+=Math.cos(r.a)*r.v*dt;r.y+=Math.sin(r.a)*r.v*dt;
+ pushOut(r,r.x+Math.cos(r.a)*18,r.y+Math.sin(r.a)*18,22);r.x=clamp(r.x,30,WW-30);r.y=clamp(r.y,30,WH-30);
+ if(Math.hypot(r.x-ox,r.y-oy)<r.v*dt*.3)r.stuck+=dt;
+ for(const c of cars)if(c.st===0)circPush(r,r.x,r.y,22,c.x,c.y,c.r*.8);
+ for(const b of boulders)circPush(r,r.x,r.y,22,b.x,b.y,b.r*.9);
+ for(const b of barrels)circPush(r,r.x,r.y,22,b.x,b.y,b.r);
+ clearBlade(r.x,r.y,r.a,72,46);
+ if(rnd()<.35)P('snow',r.x+Math.cos(r.a)*44,r.y+Math.sin(r.a)*44,(rnd()-.5)*90,(rnd()-.5)*90,.4,2.5,'#fff');
+ const d=Math.hypot(T.x-r.x,T.y-r.y);
+ if(d<84&&T.nit&&!R.done){smashRival();return}
+ if(d<58){circPush(r,r.x,r.y,30,T.x,T.y,30);T.v*=.9}
+}
+function explodeBarrel(i){
+ const b=barrels[i];barrels.splice(i,1);const rad=b.k==='ball'?250:210;
+ R.shake=Math.max(R.shake,16);sCrash();shards(b.x,b.y,34);sparks(b.x,b.y,44,b.k==='ball'?'#ffffff':'#ff9a3d');
+ P('ring',b.x,b.y,0,0,.8,20,'#ffb23f');P('ring',b.x,b.y,0,0,1.1,40,'#ffffff');
+ if(b.k==='fuel')for(let q=0;q<26;q++){const a=rnd()*TAU,s=80+rnd()*240;P('flame',b.x,b.y,Math.cos(a)*s,Math.sin(a)*s,.5,8+rnd()*8,'#ff8a1f')}
+ let n=0;GOLDN=0;const c0=Math.floor(b.x/CS),j0=Math.floor(b.y/CS),r0=Math.ceil(rad/CS);
+ for(let j=j0-r0;j<=j0+r0;j++)for(let ii=c0-r0;ii<=c0+r0;ii++){if(ii<0||j<0||ii>=GX||j>=GY)continue;if(Math.hypot((ii-c0)*CS,(j-j0)*CS)>rad)continue;n+=clr(ii*CS+6,j*CS+6)}
+ R.tank=Math.min(tankCap(),R.tank+n*.2*(city.dens||1));
+ if(GOLDN>0){const gb=GOLDN*.4*unitVal();S.money+=gb;R.earned+=gb;S.tot=(S.tot||0)+gb;GOLDN=0}
+ for(let bi=boulders.length-1;bi>=0;bi--){const q=boulders[bi];if(Math.hypot(q.x-b.x,q.y-b.y)<rad)smashBoulder(bi)}
+ if(RVL&&Math.hypot(RVL.x-b.x,RVL.y-b.y)<rad+40)smashRival();
+ const v=120*earnMul();coins(b.x,b.y,v,8,false);txt(b.x,b.y-50,TX().boom,'#ffb36b',40);txt(b.x,b.y-86,'+$'+fmt(v),'#ffd23f',28);
+}
+function goldStorm(){
+ banner(TX().goldStorm,2800);tipOnce('gold');tone(660,.5,'triangle',.12,1320);R.shake=Math.max(R.shake,3);
+ const np=3+Math.min(3,Math.floor(city.i/20));
+ for(let q=0;q<np;q++){const p=roadSpot(0,[]),rad=70+rnd()*50,k=q%2?3:2,r0=Math.ceil(rad/CS),c0=Math.floor(p.x/CS),j0=Math.floor(p.y/CS);
+  for(let j=j0-r0;j<=j0+r0;j++)for(let i=c0-r0;i<=c0+r0;i++){if(i<0||j<0||i>=GX||j>=GY)continue;const id=j*GX+i;if(snow[id]!==1||!roadM[id])continue;if(Math.hypot((i-c0)*CS,(j-j0)*CS)>rad)continue;snow[id]=k;paintSpecial(i,j,k);R.gl.push(id)}}
 }
 function updateCars(dt){
  R.carChk=(R.carChk||0)-dt;const chk=R.carChk<=0;if(chk)R.carChk=.18;
  for(let i=cars.length-1;i>=0;i--){const c=cars[i];c.ph+=dt*8;
-  if(c.st===0){if(chk&&snowAround(c.x,c.y,2)<=(city.i<5?9:city.i<15?7:5))freeCar(c)}
+  if(c.st===0){if(chk&&snowAround(c.x,c.y,2)<=(city.i<5?9:city.i<15?7:5)){if(RVL&&Math.hypot(c.x-RVL.x,c.y-RVL.y)<Math.min(230,Math.hypot(c.x-T.x,c.y-T.y)))freeCarRival(c);else freeCar(c)}}
   else{c.t+=dt;c.v=Math.min(200,c.v+170*dt);const nx=c.x+Math.cos(c.a)*c.v*dt,ny=c.y+Math.sin(c.a)*c.v*dt;if(isRoad(nx,ny)&&nx>20&&ny>20&&nx<WW-20&&ny<WH-20){c.x=nx;c.y=ny}else c.v=0;if(c.t>3.2)cars.splice(i,1)}}
 }
 function updatePicks(dt){
@@ -631,6 +735,14 @@ function regenSnow(n,smart){
   if(Math.hypot(ci*CS+6-T.x,cj*CS+6-T.y)<40)continue;snow[i]=1;R.snowLeft++;paintCell(ci,cj)}}
 }
 function updateEvents(dt){
+ if(X2T>0)X2T=Math.max(0,X2T-dt);
+ if(R.tipT>0)R.tipT-=dt;
+ if(!S.seen.barrel&&barrels.some(b=>Math.hypot(b.x-T.x,b.y-T.y)<420))tipOnce('barrel');
+ if(!S.seen.vip&&cars.some(c=>c.type==='gold'&&c.st===0&&Math.hypot(c.x-T.x,c.y-T.y)<420))tipOnce('vip');
+ updateSnowmen(dt);
+ if(!R.done){R.goldT-=dt;if(R.goldT<=0){R.goldT=120;goldStorm()}}
+ if(R.gl.length&&rnd()<dt*14){const k=(rnd()*R.gl.length)|0,i=R.gl[k];if(snow[i]>1){const ci=i%GX,cj=(i/GX)|0;P('spark',ci*CS+6,cj*CS+6,(rnd()-.5)*20,-30-rnd()*30,.7,3,snow[i]===2?'#ffe27a':'#9fe8ff')}else{R.gl[k]=R.gl[R.gl.length-1];R.gl.pop()}}
+ updateRival(dt);
  if(R.autoNitT>0)R.autoNitT=Math.max(0,R.autoNitT-dt);if(R.speedT>0)R.speedT=Math.max(0,R.speedT-dt);
  if(city.boss&&!R.bossFail&&!R.done){R.bossT-=dt;if(R.bossT<=0){R.bossT=0;R.bossFail=true;R.blizOn=0;banner(TX().timeUp,3000);tone(140,.9,'sawtooth',.14,60)}}
  if(R.freezeT>0){R.freezeT-=dt;if(R.freezeT<=0)R.freezeT=0;R.blizOn=0}
@@ -679,7 +791,9 @@ function updateParts(dt){
 }
 
 /* ================= v2 extras ================= */
-const plowProg=()=>Math.min(1,(L('blade')+L('engine'))/(MAXL*2)),plowTier=()=>Math.min(5,Math.floor((L('blade')+L('engine'))/(MAXL*.4)));
+const TRL=['#6fd8ff','#7dff6a','#ffd23f','#ff7ad9','#ffffff','#ff5a3d'];
+const upTot=()=>UP.reduce((s,u)=>s+L(u.id),0);
+const plowProg=()=>Math.min(1,upTot()/50),plowTier=()=>Math.min(5,Math.floor(upTot()/10)); /* every 10 upgrades the plow evolves: bigger blade, flamethrower, night headlights... */
 function confetti(x,y,n){const cs=['#ff4d6d','#ffd23f','#4dd2ff','#7dff6a','#c77dff','#ff9a3d'];for(let k=0;k<n;k++){const a=rnd()*TAU,sp=90+rnd()*260;P('spark',x,y,Math.cos(a)*sp,Math.sin(a)*sp-60,.8+rnd()*.7,3+rnd()*3,cs[(rnd()*cs.length)|0])}}
 function updateGifts(dt){
  for(let i=gifts.length-1;i>=0;i--){const g=gifts[i],fx=T.x+Math.cos(T.a)*40,fy=T.y+Math.sin(T.a)*40;
@@ -755,14 +869,14 @@ function checkDone(){
 function showDone(bonus){
  const t=TX(),last=city.i===NC-1,mm=Math.floor(R.t/60),ss=String(Math.floor(R.t%60)).padStart(2,'0');
  $('pDone').setAttribute('dir',S.lang==='ar'?'rtl':'ltr');
- $('pDone').innerHTML=`<h2>${city.i===99?t.arctic:city.boss?t.bossWin:t.done}</h2><div class="m2">${CN[city.i][S.lang==='ar'?1:0]}</div>
+ $('pDone').innerHTML=`<h2>${city.i===99?t.arctic:city.boss?t.bossWin:t.done}</h2><div class="m2">${cname(city.i)}</div>
  <div class="stat"><span>${t.rescued}</span><span>${R.rescued}/${R.carsTotal}</span></div>
  <div class="stat"><span>${t.time}</span><span>${mm}:${ss}</span></div>
  <div class="stat"><span>${t.earned}</span><span>$${fmt(R.earned)}</span></div>
  <div class="stat"><span>${t.bonus}</span><span>+$${fmt(bonus)}</span></div>${R.jack?`<div class="stat" style="color:#ffd23f"><span>👑 ${t.jackpot}</span><span>+$${fmt(R.jack)}</span></div>`:''}
- ${!last?'<div class="dmsg" style="color:#8dffb0">🔓 '+t.nextOpen+' '+CN[city.i+1][S.lang==='ar'?1:0]+'</div>':''}${last?'<div class="dmsg">⏳ '+tt().unlockIn+' '+hms(nextUnlockMs())+'</div>':''}<div class="row"><button class="btn" id="dNext">${last?t.again:t.next}</button><button class="btn alt" id="dShop">${t.shop}</button></div>`;
+ ${!last?'<div class="dmsg" style="color:#8dffb0">🔓 '+t.nextOpen+' '+cname(city.i+1)+'</div>':''}${last?'<div class="dmsg">⏳ '+tt().unlockIn+' '+hms(nextUnlockMs())+'</div>':''}<div class="row"><button class="btn" id="dNext">${last?t.again:t.next}</button><button class="btn alt" id="dShop">${t.shop}</button></div>`;
  openModal('mDone');
- $('dNext').onclick=()=>{sClick();closeModals();startCity(last?city.i:city.i+1)};
+ $('dNext').onclick=()=>{sClick();closeModals();const ni=last?city.i:city.i+1;adBreak(()=>startCity(ni))};
  $('dShop').onclick=()=>{sClick();closeModals();openShop(true)};
 }
 
@@ -785,9 +899,14 @@ function drawMelter(g,t){
 }
 function drawCar(g,c,alpha){
  g.save();g.globalAlpha=alpha;g.translate(c.x,c.y);g.rotate(c.a);const L=c.L,Wd=c.W,big=c.type==='bus'||c.type==='school';
+ if(c.type==='gold'){g.globalAlpha=alpha*(.45+.15*Math.sin(c.ph));g.drawImage(GL.yl,-L*1.2,-L*1.2,L*2.4,L*2.4);g.globalAlpha=alpha}
  g.fillStyle='rgba(0,0,0,.35)';rr(g,-L/2+4,-Wd/2+5,L,Wd,9);g.fill();
  g.fillStyle='#111';[[-L*.3,-Wd/2-2],[-L*.3,Wd/2-4],[L*.28,-Wd/2-2],[L*.28,Wd/2-4]].forEach(w=>g.fillRect(w[0]-7,w[1],14,6));
  g.fillStyle=c.col;rr(g,-L/2,-Wd/2,L,Wd,9);g.fill();
+ if(c.type==='gold'){g.fillStyle='#fff3a0';g.fillRect(-L*.45,-Wd/2+2,L*.9,2.5);g.fillRect(-L*.45,Wd/2-4.5,L*.9,2.5);g.fillStyle='#8a5a00';g.fillRect(-L*.05,-Wd/2,3,Wd)}
+ if(c.type==='van'){g.fillStyle='rgba(0,0,0,.18)';g.fillRect(-L/2+6,-Wd/2+3,L*.5,Wd-6);g.fillStyle='#ff8a1f';g.fillRect(-L/2,-3,L,6)}
+ if(c.type==='pickup'){g.fillStyle='#2b2f36';rr(g,-L/2+4,-Wd/2+4,L*.42,Wd-8,3);g.fill();g.fillStyle='#8a929e';g.fillRect(-L/2+8,-Wd/2+7,L*.34,3)}
+ if(c.type==='mini'){g.fillStyle='rgba(255,255,255,.55)';g.fillRect(-L*.1,-Wd/2,L*.12,Wd)}
  if(c.type==='police'){g.fillStyle='#17213a';g.fillRect(-L*.1,-Wd/2,L*.22,Wd);g.fillRect(L*.2,-Wd/2,L*.1,Wd)}
  if(c.type==='bus'){g.fillStyle='rgba(0,0,0,.55)';g.fillRect(-L/2+6,-1,L-12,2)}
  if(c.type==='school'){g.fillStyle='#111';g.fillRect(-L/2+4,-Wd/2+2,L-8,3);g.fillRect(-L/2+4,Wd/2-5,L-8,3);g.fillStyle='#233449';for(let k=0;k<6;k++)g.fillRect(-L/2+10+k*13,-8,9,16)}
@@ -828,6 +947,10 @@ function drawTruck(g,o,small){
   g.fillStyle='#222';g.fillRect(7,-15,6,30);const f2=Math.sin(tp*10)>0;g.fillStyle=f2?'#ff4d3a':'#3d8bff';g.fillRect(7,-15,6,15);g.fillStyle=f2?'#3d8bff':'#ff4d3a';g.fillRect(7,0,6,15)}
  if(tier>=4){g.fillStyle='#8d99a8';g.fillRect(-7,-25,4,11);g.fillRect(-7,14,4,11);g.fillStyle='#d6dde8';g.fillRect(-7,-25,4,2);g.fillRect(-7,14,4,2)}
  if(tier>=5){g.strokeStyle='rgba(255,224,120,.95)';g.lineWidth=2.5;rr(g,-4,-21,36,42,8);g.stroke()}
+ if(tier>=2&&!small){const mv=Math.abs(o.v)>20||T.nit,fl=(T.nit?1.15:mv?.6:.25)+.2*Math.sin(tp*26);
+  for(const sd of[-1,1]){g.fillStyle='#3a3f48';g.fillRect(26,sd*25-3,17,6);g.fillStyle='#8b94a1';g.fillRect(40,sd*25-4,4,8);
+   g.fillStyle='rgba(255,140,30,.92)';g.beginPath();g.moveTo(44,sd*25-4.5);g.lineTo(44+30*fl,sd*25);g.lineTo(44,sd*25+4.5);g.closePath();g.fill();
+   g.fillStyle='rgba(255,240,150,.95)';g.beginPath();g.moveTo(44,sd*25-2);g.lineTo(44+16*fl,sd*25);g.lineTo(44,sd*25+2);g.closePath();g.fill()}}
  // headlights (grow with plow tier)
  g.fillStyle='#fff3a8';g.fillRect(31,-19,3+tier*.8,8+tier);g.fillRect(31,11-tier,3+tier*.8,8+tier);
  const hr=14+tier*7;g.globalAlpha=.55;g.drawImage(GL.wh,36-hr,-15-hr,hr*2,hr*2);g.drawImage(GL.wh,36-hr,15-hr,hr*2,hr*2);g.globalAlpha=1;
@@ -844,6 +967,45 @@ function drawTruck(g,o,small){
  if(!small&&Math.abs(o.v)>20){g.fillStyle='rgba(245,250,255,.95)';g.beginPath();g.ellipse(bx+22,0,10+Math.min(14,R.tank/cap*16),bw*.3,0,0,TAU);g.fill()}
  g.restore();
  g.restore();
+}
+function drawSnowman(g,s,t){
+ g.save();g.translate(s.x,s.y);const w=Math.sin(t*2+s.ph)*1.5;
+ g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(4,8,22,12,0,0,TAU);g.fill();
+ g.fillStyle='#f4faff';g.strokeStyle='#b9d4ee';g.lineWidth=2;g.beginPath();g.arc(0,2,20,0,TAU);g.fill();g.stroke();g.beginPath();g.arc(w*.3,-4,14,0,TAU);g.fill();g.stroke();
+ g.fillStyle='#222';g.fillRect(-6+w*.3,-9,3,3);g.fillRect(3+w*.3,-9,3,3);
+ g.fillStyle='#ff8a1f';g.beginPath();g.moveTo(w*.3,-5);g.lineTo(11+w*.3,-3);g.lineTo(w*.3,-1);g.closePath();g.fill();
+ g.fillStyle='#c0392b';g.fillRect(-12+w*.3,-1,24,4);
+ g.fillStyle='#2b2f36';g.fillRect(-9+w*.3,-22,18,3);g.fillRect(-6+w*.3,-30,12,9);
+ g.restore();
+}
+function drawBarrel(g,b,t){
+ g.save();g.translate(b.x,b.y);const p=1+.04*Math.sin(t*5+b.ph);g.scale(p,p);
+ g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(5,8,b.r,b.r*.85,0,0,TAU);g.fill();
+ if(b.k==='fuel'){
+  g.fillStyle='#c92a1f';g.beginPath();g.arc(0,0,b.r,0,TAU);g.fill();
+  g.strokeStyle='#ffd23f';g.lineWidth=5;g.setLineDash([9,9]);g.beginPath();g.arc(0,0,b.r-6,0,TAU);g.stroke();g.setLineDash([]);
+  g.fillStyle='#7d130c';g.beginPath();g.arc(0,0,b.r*.55,0,TAU);g.fill();
+  g.fillStyle='#ffd23f';g.font="900 20px Impact,sans-serif";g.textAlign='center';g.textBaseline='middle';g.fillText('!',0,1);
+ }else{
+  g.fillStyle='#bcdcf5';g.beginPath();g.arc(0,0,b.r,0,TAU);g.fill();g.fillStyle='#eaf6ff';g.beginPath();g.arc(-b.r*.15,-b.r*.18,b.r*.72,0,TAU);g.fill();g.fillStyle='#ffffff';g.beginPath();g.arc(-b.r*.3,-b.r*.35,b.r*.3,0,TAU);g.fill();g.strokeStyle='#bfe3ff';g.lineWidth=3;g.stroke();
+  g.fillStyle='#ff8a1f';g.font="900 24px Impact,sans-serif";g.textAlign='center';g.textBaseline='middle';g.fillText('!',0,1);
+ }
+ g.globalAlpha=.3+.22*Math.sin(t*6+b.ph);g.drawImage(GL.cy,-b.r*2,-b.r*2,b.r*4,b.r*4);g.globalAlpha=1;
+ g.restore();g.textBaseline='alphabetic';
+}
+function drawRival(g,r,t){
+ g.save();g.translate(r.x,r.y);g.rotate(r.a);
+ g.fillStyle='rgba(0,0,0,.35)';rr(g,-44,-24,96,52,10);g.fill();
+ g.fillStyle='#10131a';[[-30,-28],[-30,22],[12,-28],[12,22]].forEach(w=>g.fillRect(w[0],w[1],18,8));
+ g.fillStyle=r.pal[0];rr(g,-46,-22,44,44,5);g.fill();
+ g.fillStyle=r.pal[1];rr(g,-4,-21,36,42,8);g.fill();
+ g.fillStyle='#1a2a3d';rr(g,14,-16,14,32,4);g.fill();
+ g.strokeStyle='#59606b';g.lineWidth=5;g.beginPath();g.moveTo(28,-14);g.lineTo(50,-34);g.moveTo(28,14);g.lineTo(50,34);g.stroke();
+ g.lineCap='round';g.lineWidth=11;g.strokeStyle='#2b2f38';g.beginPath();g.moveTo(48,-40);g.quadraticCurveTo(70,0,48,40);g.stroke();
+ g.fillStyle='#ffd23f';for(const sd of[-1,0,1]){g.beginPath();g.moveTo(66,sd*20-6);g.lineTo(80,sd*20);g.lineTo(66,sd*20+6);g.closePath();g.fill()}
+ g.fillStyle=Math.sin(t*12)>0?'#ff3b3b':'#661010';g.beginPath();g.arc(4,0,5,0,TAU);g.fill();
+ g.restore();
+ g.textAlign='center';g.font="900 14px Impact,sans-serif";g.lineWidth=3;g.strokeStyle='#0a1626';g.strokeText('⚠ RIVAL',r.x,r.y-44);g.fillStyle=r.pal[1];g.fillText('⚠ RIVAL',r.x,r.y-44);
 }
 function drawBoulder(g,b){
  g.save();g.translate(b.x,b.y);const n=b.pts.length;
@@ -885,12 +1047,15 @@ function render(now){
  for(const c of cars){if(c.st===0){const a=Math.sin(t*10+c.ph)>0,pol=c.type==='police'||c.type==='ambulance';g.fillStyle=pol?(a?'#ff3b3b':'#3b6bff'):(a?'#ffb81f':'#ffe9a8');g.beginPath();g.arc(c.x,c.y-2,7,0,TAU);g.fill();
   g.strokeStyle=`rgba(255,200,60,${.7-((t*1.4+c.ph)%1)*.7})`;g.lineWidth=3;g.beginPath();g.arc(c.x,c.y,26+((t*1.4+c.ph)%1)*34,0,TAU);g.stroke()}}
  g.textAlign='center';g.lineJoin='round';
- for(const c of cars){if(c.st===0&&(c.type==='police'||c.type==='ambulance'||c.type==='school')){g.font="900 15px Impact,sans-serif";g.lineWidth=3;g.strokeStyle='#0a1626';g.strokeText('x2',c.x,c.y-32);g.fillStyle='#ffd23f';g.fillText('x2',c.x,c.y-32)}}
+ for(const c of cars){if(c.st===0&&VIPM[c.type]){g.font="900 15px Impact,sans-serif";g.lineWidth=3;g.strokeStyle='#0a1626';g.strokeText('x'+VIPM[c.type],c.x,c.y-32);g.fillStyle='#ffd23f';g.fillText('x'+VIPM[c.type],c.x,c.y-32)}}
  for(const b of boulders)drawBoulder(g,b);
+ for(const b of barrels)drawBarrel(g,b,t);
+ for(const s of snowmen)drawSnowman(g,s,t);
  drawMelter(g,t);
  if(chest)drawChest(g,t);
  for(const p of picks)drawPickup(g,p,t);
  if(HELP)drawTruck(g,HELP,true);
+ if(RVL)drawRival(g,RVL,t);
  drawTruck(g,T,false);
  // trees
  for(const tr of trees){if(tr.x<cam.x-60||tr.x>cam.x+vw+60||tr.y<cam.y-80||tr.y>cam.y+vh+60)continue;g.save();g.translate(tr.x,tr.y+30);g.rotate(Math.sin(t*30+tr.ph)*.07*tr.sh+Math.sin(t*1.2+tr.ph)*.01);g.drawImage(treeCs[city.light],-30,-66);g.restore()}
@@ -902,7 +1067,7 @@ function render(now){
  // particles
  for(const p of parts){const a=p.life/p.max;
   if(p.type==='steam'){g.fillStyle=`rgba(235,245,255,${a*.5})`;g.beginPath();g.arc(p.x,p.y,p.r*(2-a),0,TAU);g.fill()}
-  else if(p.type==='flame'){g.fillStyle=a>.5?`rgba(120,220,255,${a})`:`rgba(255,170,70,${a})`;g.beginPath();g.arc(p.x,p.y,p.r*a+1,0,TAU);g.fill()}
+  else if(p.type==='flame'){g.globalAlpha=Math.min(1,a);g.fillStyle=a>.5?(p.col||'#6fd8ff'):'#ffaa46';g.beginPath();g.arc(p.x,p.y,p.r*a+1,0,TAU);g.fill();g.globalAlpha=1}
   else if(p.type==='ring'){g.strokeStyle=p.col;g.globalAlpha=a;g.lineWidth=4*a+1;g.beginPath();g.arc(p.x,p.y,p.r+(1-a)*100,0,TAU);g.stroke();g.globalAlpha=1}
   else{g.globalAlpha=Math.min(1,a*1.6);g.fillStyle=p.col;g.fillRect(p.x-p.r/2,p.y-p.r/2,p.r,p.r);g.globalAlpha=1}}
  // texts
@@ -924,6 +1089,7 @@ function render(now){
    for(const cr of cars){if(cr.st!==0)gl(GL.wh,cr.x+Math.cos(cr.a)*46,cr.y+Math.sin(cr.a)*46,70*zoom,.6);else gl(GL.or,cr.x,cr.y,56*zoom,.5)}
   }
   gl(GL.wh,T.x+c*130*hl,T.y+s*130*hl,150*zoom*hl,.8*k);gl(GL.wh,T.x+c*70,T.y+s*70,90*zoom*hl,.9*k);
+  if(plowTier()>=3){gl(GL.wh,T.x+c*240*hl,T.y+s*240*hl,200*zoom*hl,.8*k);gl(GL.yl,T.x+c*330*hl,T.y+s*330*hl,170*zoom*hl,.5*k)}
   gl(lt===2?GL.cy:GL.or,MEL.x,MEL.y,140*zoom,.8*k);
   if(HELP)gl(GL.wh,HELP.x+Math.cos(HELP.a)*80,HELP.y+Math.sin(HELP.a)*80,90*zoom,.6*k);
   g.globalAlpha=1;g.globalCompositeOperation='source-over';
@@ -966,30 +1132,37 @@ function drawArrow(g,t){
 /* ================= UI ================= */
 function banner(s,ms){const e=$('banner');e.textContent=s;e.classList.remove('show');void e.offsetWidth;e.classList.add('show')}
 function renderStatic(){
- const t=TX();$('bShop').textContent=W<640?'🛠':'🛠 '+t.shop;$('bCity').textContent=W<640?'🗺':'🗺 '+t.cities;$('bLang').textContent=S.lang==='ar'?'EN':'ع';$('bSnd').textContent=S.sound?'🔊':'🔇';
+ const t=TX();$('bShop').textContent=W<640?'🛠':'🛠 '+t.shop;$('bCity').textContent=W<640?'🗺':'🗺 '+t.cities;$('bLang').textContent=S.lang.toUpperCase();$('bLang').title=t.langT;$('bAdX2').textContent='📺 '+t.adX2;$('bAdUn').textContent='📺 '+t.adUnload;$('bSnd').textContent=S.sound?'🔊':'🔇';
  document.documentElement.lang=S.lang;
- if(city)$('cityname').innerHTML=`<b>${city.boss?'👑 ':''}${CN[city.i][S.lang==='ar'?1:0]}</b> <small>${['☀️','🌇','🌃'][city.light]} ${city.i+1}/${NC} · ${S.lang==='ar'?'':city.cc+' · '}x${city.mult.toFixed(1)}</small>`;
+ if(city)$('cityname').innerHTML=`<b>${city.boss?'👑 ':''}${cname(city.i)}</b> <small>${['☀️','🌇','🌃'][city.light]} ${city.i+1}/${NC} · ${S.lang==='ar'?'':city.cc+' · '}x${city.mult.toFixed(1)}</small>`;
 }
 let hudT=0;
 function updateHud(){
  const t=TX(),cap=tankCap(),pct=1-R.snowLeft/R.roadCells,goal=Math.min(100,pct/city.goal*100);
  $('mv').textContent=fmt(S.money);
- $('prog').firstElementChild.style.width=goal+'%';$('pt').textContent=`${t.cleared} ${R.done?100:Math.min(99,Math.floor(goal))}% · 🚗 ${cars.filter(c=>c.st>0).length+R.rescued-cars.filter(c=>c.st>0).length}/${R.carsTotal}`;
+ $('prog').firstElementChild.style.width=goal+'%';$('pt').textContent=`${t.cleared} ${R.done?100:Math.min(99,Math.floor(goal))}% · 🚗 ${R.freed}/${R.carsTotal}`;
  const tb=$('tankbar');tb.firstElementChild.style.width=R.tank/cap*100+'%';tb.lastElementChild.textContent=`${t.tank} ${Math.floor(R.tank)}/${cap}`;tb.classList.toggle('full',R.tank>=cap-.5);
  $('nitbar').firstElementChild.style.width=(R.chestT>0?100:R.nitro)+'%';$('nitbar').lastElementChild.textContent=t.nitro;
  const cb=$('chestbox');if(R.chestT>0){cb.style.display='block';cb.textContent='👑 '+t.chestOn+' '+Math.ceil(R.chestT)+'s'}else cb.style.display='none';
  const fz=$('bFreeze');if(L('freeze')>0){fz.style.display='block';fz.disabled=R.freezeCd>0||R.freezeT>0;fz.lastElementChild.textContent=R.freezeT>0?Math.ceil(R.freezeT):R.freezeCd>0?Math.ceil(R.freezeCd):''}else fz.style.display='none';
- const h=$('hint');let m='';if(R.tank>=cap-.5)m=t.tankFull;else if(R.t<9&&R.rescued===0)m=t.goal;else if(R.t<16&&R.rescued<2)m=t.goal2;
+ const h=$('hint');let m='';if(R.tank>=cap-.5)m=t.tankFull;else if(R.tipT>0)m=R.tip;else if(R.t<9&&R.rescued===0)m=t.goal;else if(R.t<16&&R.rescued<2)m=t.goal2;
  if(m){h.style.display='block';h.textContent=m}else h.style.display='none';
  const bb=$('bossbox');
  if(city.boss&&!R.done){bb.style.display='block';const sv=Math.ceil(R.bossT);bb.textContent=R.bossFail?'👑 '+t.tUp:`👑 ${t.bossTag} ⏱ ${Math.floor(sv/60)}:${String(sv%60).padStart(2,'0')}`;bb.classList.toggle('warn',!R.bossFail&&sv<=30)}else bb.style.display='none';
  let bf='';if(R.autoNitT>0)bf+=`<div>🔥 ${t.autoNit} ${Math.ceil(R.autoNitT)}s</div>`;if(R.speedT>0)bf+=`<div class="sp">⚡ ${t.superSpd} ${Math.ceil(R.speedT)}s</div>`;
+ if(X2T>0)bf+=`<div class="sp">💰 x2 ${Math.ceil(X2T)}s</div>`;
  const bxx=$('buffbox');if(bxx._h!==bf){bxx.innerHTML=bf;bxx._h=bf}
+ $('bAdX2').style.display=ADS_ENABLED&&X2T<=0?'block':'none';$('bAdUn').style.display=ADS_ENABLED&&R.tank>20?'block':'none';
  mis('earn',R.earned-R._le);R._le=R.earned;
  $('bDaily').classList.toggle('dot',dailyReady());
 }
 function openModal(id){$(id).classList.add('open');setPaused(true)}
-function closeModals(){document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open'));setPaused(false);if(pendingPrompt&&!S.pnSet&&!S.pAsk){pendingPrompt=false;S.pAsk=true;save();setTimeout(openTour,250)}}
+function closeModals(){document.querySelectorAll('.modal.open').forEach(m=>m.classList.remove('open'));setPaused(false);{const p2=plowTier();if(tierSeen>=0&&p2>tierSeen){banner(TX().evolve+' '+p2+'/5',2400);sChime()}tierSeen=p2}if(pendingPrompt&&!S.pnSet&&!S.pAsk){pendingPrompt=false;S.pAsk=true;save();setTimeout(openTour,250)}}
+function adBreak(cb){
+ let done=false;const go=()=>{if(done)return;done=true;if(AU.m)AU.m.gain.value=S.sound?.55:0;setPaused(false);cb()};
+ try{if(window.PokiSDK&&PokiSDK.commercialBreak){setPaused(true);if(AU.m)AU.m.gain.value=0;PokiSDK.commercialBreak().then(go).catch(go);return}}catch(e){}
+ go();
+}
 function setPaused(p){paused=p;try{if(window.PokiSDK){p?PokiSDK.gameplayStop():PokiSDK.gameplayStart()}}catch(e){}}
 function openShop(){
  const t=TX();$('pShop').setAttribute('dir',S.lang==='ar'?'rtl':'ltr');
@@ -1001,11 +1174,11 @@ function openShop(){
 function openCities(){
  const t=TX(),ar=S.lang==='ar';$('pCity').setAttribute('dir',S.lang==='ar'?'rtl':'ltr');
  let h=`<button class="x" id="ctX">${t.close}</button><h2>${t.cities}</h2><div class="dmsg">🔓 ${NC} · ⏳ ${tt().unlockIn} ${hms(nextUnlockMs())}</div><div class="dmsg" id="cmsg" style="color:#ffd23f;min-height:18px"></div><div class="cgrid pin">`;
- {const f=Math.min(S.maxCity|0,NC-1),pc=i=>`<button class="cb cur pinb" data-c="${i}"><b>${i+1}</b>${(i+1)%10===0?'👑 ':''}${CN[i][ar?1:0]}<small>x${cmult(i).toFixed(1)}</small></button>`;
-  h+=`<div class="pinl">${ar?'مدينتك الحالية':'Your current city'}</div>`+pc(Math.min(S.city|0,NC-1));
-  if(f!==(S.city|0))h+=`<div class="pinl">${ar?'آخر مدينة مفتوحة':'Latest unlocked'}</div>`+pc(f);}
- h+=`</div><div class="pinl">${ar?'كل المدن (من 1)':'All cities (from 1)'}</div><div class="cgrid">`;
- for(let i=0;i<NC;i++){const lock=i>S.maxCity;h+=`<button class="cb ${i===S.city?'cur':''} ${lock?'lock':''}" data-c="${i}" ${lock?'data-lock="1"':''}><b>${lock?'🔒':i+1}</b>${(i+1)%10===0?'👑 ':''}${CN[i][S.lang==='ar'?1:0]}<small>x${cmult(i).toFixed(1)}</small></button>`}
+ {const f=Math.min(S.maxCity|0,NC-1),pc=i=>`<button class="cb cur pinb" data-c="${i}"><b>${i+1}</b>${(i+1)%10===0?'👑 ':''}${cname(i)}<small>x${cmult(i).toFixed(1)}</small></button>`;
+  h+=`<div class="pinl">${t.curCity}</div>`+pc(Math.min(S.city|0,NC-1));
+  if(f!==(S.city|0))h+=`<div class="pinl">${t.latest}</div>`+pc(f);}
+ h+=`</div><div class="pinl">${t.allCities}</div><div class="cgrid">`;
+ for(let i=0;i<NC;i++){const lock=i>S.maxCity;h+=`<button class="cb ${i===S.city?'cur':''} ${lock?'lock':''}" data-c="${i}" ${lock?'data-lock="1"':''}><b>${lock?'🔒':i+1}</b>${(i+1)%10===0?'👑 ':''}${cname(i)}<small>x${cmult(i).toFixed(1)}</small></button>`}
  h+='</div>';$('pCity').innerHTML=h;openModal('mCity');$('pCity').scrollTop=0;
 }
 $('pShop').addEventListener('click',e=>{
@@ -1032,9 +1205,21 @@ $('pDaily').addEventListener('click',e=>{
  const b=e.target.closest('button[data-m]');if(!b||b.disabled)return;const m=S.dm.list[+b.dataset.m];
  if(m&&!m.cl&&m.p>=m.goal){m.cl=true;S.money+=m.rw;sBuy();save();dailyMsg='';const sc=$('pDaily').scrollTop;openDaily();$('pDaily').scrollTop=sc}
 });
-$('bLang').onclick=()=>{S.lang=S.lang==='ar'?'en':'ar';save();renderStatic();sClick()};
+const LANGS=[['en','English','🇬🇧'],['ar','العربية','🇸🇦'],['es','Español','🇪🇸'],['pt','Português','🇧🇷'],['fr','Français','🇫🇷']];
+function openLang(){const t=TX();$('pLang').setAttribute('dir',S.lang==='ar'?'rtl':'ltr');
+ $('pLang').innerHTML=`<button class="x" id="lgX">${t.close}</button><h2>🌐 ${t.langT}</h2>`+LANGS.map(l=>`<button class="lgb ${l[0]===S.lang?'cur':''}" data-l="${l[0]}"><span style="font-size:26px">${l[2]}</span>${l[1]}</button>`).join('');openModal('mLang')}
+$('pLang').addEventListener('click',e=>{if(e.target.id==='lgX'){closeModals();return}const b=e.target.closest('button[data-l]');if(!b)return;S.lang=b.dataset.l;save();sClick();renderStatic();updateHud();openLang()});
+$('bLang').onclick=()=>{sClick();openLang()};
 $('bSnd').onclick=()=>{S.sound=!S.sound;if(AU.m)AU.m.gain.value=S.sound?.55:0;renderStatic();save();auInit()};
 $('bFreeze').addEventListener('pointerdown',e=>{e.preventDefault();useFreeze()});
+function rewarded(cb){
+ if(!ADS_ENABLED||paused)return;
+ const mute=m=>{if(AU.m)AU.m.gain.value=m?0:(S.sound?.55:0)};
+ const end=ok=>{mute(false);setPaused(false);if(ok)cb()};
+ try{if(window.PokiSDK&&PokiSDK.rewardedBreak){setPaused(true);mute(true);PokiSDK.rewardedBreak().then(ok=>end(!!ok)).catch(()=>end(false))}}catch(e){end(false)}
+}
+$('bAdX2').onclick=()=>{sClick();rewarded(()=>{X2T=90;banner('💰 x2',1800);sChime()})};
+$('bAdUn').onclick=()=>{sClick();rewarded(()=>{const gain=R.tank*unitVal();if(gain>0){S.money+=gain;R.earned+=gain;S.tot=(S.tot||0)+gain;txt(T.x,T.y-60,'+$'+fmt(gain),'#ffd23f',40)}R.tank=0;sChime()})};
 
 /* ================= tournament (TOP 10 SNOW CRUSHERS) - live simulated rivals, no server needed ================= */
 const TT={
@@ -1044,6 +1229,9 @@ en:{title:'TOP 10 SNOW CRUSHERS',sub:'Global tournament · only the best stay on
 ar:{title:'أقوى 10 كاسحي ثلج',sub:'بطولة عالمية · الأفضل فقط يبقى في القمة',you:'أنت',score:'النقاط',ph:'اكتب اسمًا فريدًا',save:'حفظ',player:'اللاعب',cit:'المدن',
  taken:'هذا الاسم مأخوذ بالفعل، اختر اسمًا آخر.',bad:'الاسم من 3 إلى 16 حرفًا أو رقمًا أو مسافة أو _',yourRank:'ترتيبك',need:'تحتاج',pts:'نقطة إضافية لدخول أفضل 10',
  inTop:'أنت في قائمة أفضل 10! 🏆',unlockIn:'50 مدينة جديدة بعد',newCities:n=>`تم فتح ${n} مدينة جديدة!`,how:'النقاط = المدن×1000 + الزعماء×2500 + الكومبو×25 + مكافأة الفلوس',nameHint:'اختر اسمًا لتثبيت مكانك'}};
+TT.es={title:'TOP 10 QUITANIEVES',sub:'Torneo mundial · solo los mejores se quedan arriba',you:'Tú',score:'Puntos',ph:'Escribe un nombre único',save:'Guardar',player:'Jugador',cit:'Ciudades',taken:'Ese nombre ya está en uso, elige otro.',bad:'Nombre: 3–16 letras, números, espacios o _',yourRank:'Tu puesto',need:'Necesitas',pts:'puntos más para entrar al Top 10',inTop:'¡ESTÁS EN EL TOP 10! 🏆',unlockIn:'Próximas 50 ciudades en',newCities:n=>`¡${n} CIUDADES NUEVAS DESBLOQUEADAS!`,how:'Puntos = ciudades×1000 + jefes×2500 + combos×25 + bono de dinero',nameHint:'Elige un nombre para reservar tu lugar'};
+TT.pt={title:'TOP 10 LIMPA-NEVES',sub:'Torneio mundial · só os melhores ficam no topo',you:'Você',score:'Pontos',ph:'Digite um nome único',save:'Salvar',player:'Jogador',cit:'Cidades',taken:'Esse nome já está em uso, escolha outro.',bad:'Nome: 3–16 letras, números, espaços ou _',yourRank:'Sua posição',need:'Você precisa de',pts:'pontos a mais para entrar no Top 10',inTop:'VOCÊ ESTÁ NO TOP 10! 🏆',unlockIn:'Próximas 50 cidades em',newCities:n=>`${n} NOVAS CIDADES DESBLOQUEADAS!`,how:'Pontos = cidades×1000 + chefes×2500 + combos×25 + bônus de dinheiro',nameHint:'Escolha um nome para garantir seu lugar'};
+TT.fr={title:'TOP 10 DES DÉNEIGEURS',sub:'Tournoi mondial · seuls les meilleurs restent au sommet',you:'Vous',score:'Score',ph:'Entrez un nom unique',save:'Enregistrer',player:'Joueur',cit:'Villes',taken:'Ce nom est déjà pris, choisissez-en un autre.',bad:'Nom : 3–16 lettres, chiffres, espaces ou _',yourRank:'Votre rang',need:'Il vous faut',pts:'points de plus pour entrer dans le Top 10',inTop:'VOUS ÊTES DANS LE TOP 10 ! 🏆',unlockIn:'50 prochaines villes dans',newCities:n=>`${n} NOUVELLES VILLES DÉBLOQUÉES !`,how:"Score = villes×1000 + boss×2500 + combos×25 + bonus d'argent",nameHint:'Choisissez un nom pour réserver votre place'};
 const tt=()=>TT[S.lang]||TT.en;
 const hms=ms=>{const s=Math.max(0,Math.floor(ms/1000));return String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1129,7 +1317,9 @@ jz.addEventListener('pointermove',e=>{if(!joy.on||e.pointerId!==joy.id)return;co
 const joyEnd=e=>{if(e.pointerId!==joy.id)return;joy.on=false;joy.mag=0;jb.style.display='none'};
 jz.addEventListener('pointerup',joyEnd);jz.addEventListener('pointercancel',joyEnd);jz.addEventListener('lostpointercapture',joyEnd);
 const rotIcon=()=>{$('bRot').textContent=['🔄','↔️','↕️'][S.rot|0]};
-$('bRot').onclick=()=>{sClick();S.rot=((S.rot|0)+1)%3;save();resize();rotIcon();const t=TX();banner([t.rotA,t.rotL,t.rotP][S.rot],1600)};
+function orientLock(){try{const o=screen.orientation;if(!o)return;const r=S.rot|0;if(r===1&&o.lock)o.lock('landscape').catch(()=>{});else if(r===2&&o.lock)o.lock('portrait').catch(()=>{});else if(o.unlock)o.unlock()}catch(e){}}
+addEventListener('pointerdown',orientLock,{once:true});
+$('bRot').onclick=()=>{sClick();S.rot=((S.rot|0)+1)%3;save();orientLock();resize();rotIcon();const t=TX();banner([t.rotA,t.rotL,t.rotP][S.rot],1600)};
 rotIcon();
 const nb=$('bNitro');
 nb.addEventListener('pointerdown',e=>{auInit();e.preventDefault();K.nitB=1;nb.classList.add('on');nb.setPointerCapture(e.pointerId)});
@@ -1188,6 +1378,8 @@ function frame(now){
 
 /* ================= init ================= */
 resize();
+try{if(window.PokiSDK&&PokiSDK.gameLoadingFinished)PokiSDK.gameLoadingFinished()}catch(e){}
+tierSeen=plowTier();
 initDaily();startCity(clamp(S.city|0,0,Math.min(NC-1,S.maxCity|0)));
 renderStatic();updateHud();
 lastT=performance.now();requestAnimationFrame(frame);
