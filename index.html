@@ -39,7 +39,7 @@ canvas#c{position:fixed;inset:0;display:block}
 .nit i{background:linear-gradient(90deg,#2d7bff,#6ff2ff)}
 @keyframes fl{to{filter:brightness(1.5)}}
 #chestbox{position:absolute;right:10px;top:calc(var(--trh) + 20px);font:900 13px Impact,'Arial Black',sans-serif;color:#2a1b00;background:linear-gradient(#ffe27a,#ffb41f);border-radius:12px;padding:6px 14px;display:none;box-shadow:0 0 18px #ffc83a}
-#banner{position:absolute;left:50%;top:22%;transform:translate(-50%,0);font:900 clamp(22px,calc(var(--sw,1vw)*5),44px) Impact,'Arial Black',sans-serif;text-align:center;color:#fff;text-shadow:0 3px 0 #0a1626,0 0 22px var(--cy);opacity:0;white-space:nowrap}
+#banner{position:absolute;left:50%;top:22%;transform:translate(-50%,0);font:900 clamp(16px,calc(var(--sw,1vw)*3.75),33px) Impact,'Arial Black',sans-serif;text-align:center;color:#fff;text-shadow:0 3px 0 #0a1626,0 0 22px var(--cy);opacity:0;white-space:nowrap;max-width:96vw}
 #banner.show{animation:bn 2.4s ease-out forwards}
 @keyframes bn{0%{opacity:0;transform:translate(-50%,16px) scale(.8)}12%{opacity:1;transform:translate(-50%,0) scale(1.08)}20%{transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{opacity:0}}
 #combo{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font:900 clamp(26px,calc(var(--sw,1vw)*7),60px) Impact,'Arial Black',sans-serif;color:var(--yl);text-shadow:0 4px 0 #b34a00,0 0 26px #ff8a1f;opacity:0;white-space:nowrap;text-align:center}
@@ -206,6 +206,27 @@ canvas#c{position:fixed;inset:0;display:block}
 .wheel{border-color:#fff;box-shadow:0 0 0 4px #7cc8f0,0 0 26px rgba(120,210,255,.85)}
 .wptr{border-top-color:#12a9d4}
 .whub{border-color:#7cc8f0}
+
+/* ===== v3 polish ===== */
+.panel{background:linear-gradient(160deg,#17314f,#0a1628 70%);border:3px solid #6fb4ec;box-shadow:0 0 0 2px #0a1626,0 18px 50px rgba(0,0,0,.6),inset 0 0 40px rgba(86,216,255,.12)}
+.panel h2{background:linear-gradient(#fff6c8,#ffb320);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #7a3b00)}
+#tr button,#tl .chip,.bar{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#tr button.main{box-shadow:0 4px 0 #b34a00,0 0 18px rgba(255,138,31,.55)}
+#money{filter:drop-shadow(0 3px 0 #7a3b00) drop-shadow(0 0 10px rgba(255,210,63,.45))}
+#banner{background:linear-gradient(#fff,#bfeaff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 3px 0 #0a1626) drop-shadow(0 0 14px var(--cy));-webkit-text-stroke:1px rgba(10,22,38,.55)}
+#combo{filter:drop-shadow(0 0 18px rgba(255,138,31,.9))}
+#bNitro{box-shadow:0 0 26px rgba(86,216,255,.75),inset 0 -8px 16px rgba(0,40,120,.5)}
+#title{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:min(2.5vh,14px);text-align:center;color:#fff;padding:16px;background:radial-gradient(ellipse at 50% 30%,#3f93da 0%,#173b66 55%,#07121f 100%);overflow:hidden}
+#title .sn{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(#fff 1.5px,transparent 2px),radial-gradient(#fff 1px,transparent 1.5px);background-size:90px 90px,53px 53px;background-position:0 0,20px 30px;opacity:.55;animation:tsn 9s linear infinite}
+@keyframes tsn{to{background-position:60px 900px,-30px 700px}}
+#title h1{font:900 clamp(34px,min(9vw,17vh),92px)/.95 Impact,'Arial Black',sans-serif;letter-spacing:1px;background:linear-gradient(#fff,#a9e3ff 55%,#4bb4ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 5px 0 #0a2c52) drop-shadow(0 0 24px rgba(86,216,255,.7));-webkit-text-stroke:2px #0a2c52;position:relative}
+#title h1 b{display:block;font-size:.62em;background:linear-gradient(#ffe27a,#ff8a1f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 0 #7a3b00)}
+#title p{font-weight:800;font-size:clamp(13px,2.4vw,20px);opacity:.92;position:relative;text-shadow:0 2px 6px #000a}
+#tPlay{position:relative;font:900 clamp(24px,5vw,38px) Impact,'Arial Black',sans-serif;color:#2a1300;padding:min(1.8vh,12px) 56px;border:4px solid #ffe2b0;border-radius:60px;cursor:pointer;background:linear-gradient(#ffc04a,#ff7410);box-shadow:0 7px 0 #a94700,0 0 36px rgba(255,138,31,.7);animation:tpl 1.3s ease-in-out infinite}
+#tPlay:active{transform:translateY(4px);box-shadow:0 3px 0 #a94700}
+@keyframes tpl{50%{transform:scale(1.06)}}
+#title .tr{font-size:clamp(60px,12vw,110px);filter:drop-shadow(0 8px 10px #0008);position:relative;animation:tbo 1.6s ease-in-out infinite}
+@keyframes tbo{50%{transform:translateY(-10px) rotate(-3deg)}}
 </style>
 </head>
 <body>
@@ -251,6 +272,7 @@ canvas#c{position:fixed;inset:0;display:block}
 <div class="modal" id="mLang"><div class="panel" id="pLang"></div></div>
 </div>
 
+<div id="title"><div class="sn"></div><h1>SNOW PLOW<b>EMPIRE</b></h1><p id="tSub">Clear the snow · Rescue the cars · Melt it for cash</p><button id="tPlay">PLAY</button></div>
 <script>
 (()=>{
 'use strict';
@@ -461,8 +483,8 @@ const paintSpecial=(ci,cj,k)=>{paintCell(ci,cj);sg.fillStyle=k===2?'rgba(255,196
 /* ================= state ================= */
 let W=0,H=0,dpr=1,Q=1,zoom=1,paused=false,lastT=0,fpsEma=16,slowN=0;
 let city=null,R=null,T=null,HELP=null,RVL=null,X2T=0,WNIT=0,WHELP=0,GOLDN=0,tierSeen=-1;
-let cars=[],boulders=[],barrels=[],snowmen=[],treas=[],gifts=[],picks=[],parts=[],texts=[],trees=[],lamps=[],chest=null,flakes=[];
-const cam={x:0,y:0},K={up:0,down:0,left:0,right:0,space:0,nitB:0};
+let cars=[],boulders=[],barrels=[],snowmen=[],treas=[],gifts=[],picks=[],parts=[],texts=[],trees=[],lamps=[],chest=null,flakes=[],surp=[];
+let KS=null;const cam={x:0,y:0},K={up:0,down:0,left:0,right:0,space:0,nitB:0};
 const joy={on:false,id:-1,ang:0,mag:0,bx:0,by:0};
 
 /* ================= audio ================= */
@@ -614,6 +636,7 @@ function spawnEntities(){
  for(let k=0;k<nsm;k++){const p=roadSpot(100,cars.concat(boulders,barrels,snowmen));snowmen.push({x:p.x,y:p.y,ph:rnd()*6})}
  const nt=Math.min(40,Math.round(5*(1+.6*LE('gold'))));
  for(let k=0;k<nt;k++){const p=roadSpot(60,cars.concat(boulders,treas));treas.push({x:p.x,y:p.y,gem:rnd()<.35})}
+ surp=[];{const kinds=['crate','nitro','mag'],ns=6+Math.min(4,Math.floor(city.i/10));for(let k=0;k<ns;k++){const p=k===0&&city.i===0?{x:T.x,y:T.y+170}:roadSpot(90,cars.concat(boulders,barrels,surp));surp.push({x:p.x,y:p.y,k:kinds[k%3]})}}
  const ng=4+Math.min(4,Math.floor(city.i/12));
  for(let k=0;k<ng;k++){const p=roadSpot(90,cars.concat(boulders,treas,gifts));gifts.push({x:p.x,y:p.y,ph:rnd()*6})}
 }
@@ -646,7 +669,7 @@ const easyF=()=>Math.max(0,1-(city?city.i:0)/8);
 const maxBase=()=>245+LE('engine')*24;
 const bladeW=()=>(64+LE('blade')*17+28*easyF())*(R.chestT>0?1.7:1);
 const tankCap=()=>200+L('tank')*110+80*easyF();
-const magnetR=()=>55+LE('magnet')*38;
+const magnetR=()=>R&&R.magT>0?Math.max(560,55+LE('magnet')*38):55+LE('magnet')*38;
 const earnMul=()=>city.mult*(R.chestT>0?3:1)*(X2T>0?2:1);
 const unitVal=()=>earnMul()*(1+.25*L('value'));
 const comboMul=c=>c>=8?10:c>=5?5:c>=3?3:c>=2?2:1;
@@ -675,9 +698,9 @@ function pushOut(o,cx,cy,r){
 function circPush(o,cx,cy,r,ex,ey,er){const dx=cx-ex,dy=cy-ey,d=Math.hypot(dx,dy);if(d<r+er&&d>.001){const p=r+er-d;o.x+=dx/d*p;o.y+=dy/d*p;return true}return false}
 
 function updateTruck(dt){
- const nitWanted=K.space||K.nitB||R.autoNitT>0;let thr=K.up-K.down*.7,steer=K.right-K.left;
+ const nitWanted=K.space||K.nitB||R.autoNitT>0;KS=KS||{t:0,s:0};{const tt=K.up-K.down*.7,ss=K.right-K.left;KS.t+=(tt-KS.t)*Math.min(1,dt*9);KS.s+=(ss-KS.s)*Math.min(1,dt*10);if(Math.abs(KS.t)<.02)KS.t=0;if(Math.abs(KS.s)<.02)KS.s=0}let thr=KS.t,steer=KS.s;
  if(joy.on&&joy.mag>.12){const d=angDiff(T.a,joy.ang);steer=clamp(d*2.4,-1,1);thr=joy.mag>.2?clamp(1.25-Math.abs(d)*.45,.3,1):0}
- const freeN=R.chestT>0||R.autoNitT>0||WNIT>0;const nit=!!nitWanted&&(R.nitro>1||freeN)&&(Math.abs(T.v)>20||thr>0);
+ if(R.freeNitT>0)R.freeNitT-=dt;const freeN=R.chestT>0||R.autoNitT>0||WNIT>0||R.freeNitT>0;const nit=!!nitWanted&&(R.nitro>1||freeN)&&(Math.abs(T.v)>20||thr>0);
  if(nit&&!T.nit){sWhoosh();R.shake=Math.max(R.shake,6);const c0=Math.cos(T.a),s0=Math.sin(T.a);for(let q=0;q<16;q++)P('flame',T.x-c0*48,T.y-s0*48,-c0*220+(rnd()-.5)*160,-s0*220+(rnd()-.5)*160,.4,6+rnd()*5,TRL[plowTier()])}T.nit=nit;
  if(nit){if(!freeN)R.nitro=Math.max(0,R.nitro-36*dt)}else R.nitro=Math.min(100,R.nitro+(14+LE('engine')*3.5)*dt);
  const vmax=maxBase()*(nit?1.7:1)*(R.speedT>0?1.4:1),acc=(nit?950:500+LE('engine')*40)*(R.speedT>0?1.3:1);
@@ -713,7 +736,8 @@ function updateTruck(dt){
  if(GOLDN>0){const gb=GOLDN*.4*unitVal();S.money+=gb;R.earned+=gb;S.tot=(S.tot||0)+gb;R.coinAcc+=gb;const c1=Math.cos(T.a),s1=Math.sin(T.a);for(let q=0;q<Math.min(6,GOLDN);q++)P('spark',T.x+c1*58+(rnd()-.5)*40,T.y+s1*58+(rnd()-.5)*40,(rnd()-.5)*160,(rnd()-.5)*160,.6,3+rnd()*2,rnd()<.5?'#ffd23f':'#6fd8ff');GOLDN=0}
  // collect snow
  if(nCl){
-  const cap=tankCap();R.tank=Math.min(cap,R.tank+nCl*.2*(city.dens||1));
+  const cap=tankCap();R.tank=Math.min(cap,R.tank+nCl*.2*(city.dens||1)*(city.i===0?.75:1));
+  if(nCl>=12){R.shake=Math.max(R.shake,1.4);if(rnd()<.35){const c1=Math.cos(T.a),s1=Math.sin(T.a),o=(rnd()<.5?-.5:.5)*bladeW();for(let q=0;q<3;q++)P('spark',T.x+c1*58-s1*o,T.y+s1*58+c1*o,(rnd()-.5)*190,(rnd()-.5)*190,.35,2+rnd()*2,rnd()<.5?'#ffd23f':'#fff');P('ice',T.x+c1*58-s1*o,T.y+s1*58+c1*o,-s1*o*4+(rnd()-.5)*80,c1*o*4+(rnd()-.5)*80,.5,3+rnd()*3,'#cdefff')}}
   const k=Math.min(3,Math.ceil(nCl/10)),c=Math.cos(T.a),s=Math.sin(T.a);
   for(let q=0;q<k;q++){const off=(rnd()-.5)*bladeW();P('snow',T.x+c*58-s*off,T.y+s*58+c*off,-s*off*.8+c*70+(rnd()-.5)*60,c*off*.8+s*70+(rnd()-.5)*60,.5+rnd()*.4,2+rnd()*3,'#fff')}
   if(R.chestT>0||rnd()<.08){const off2=(rnd()-.5)*bladeW();P('spark',T.x+c*58-s*off2,T.y+s*58+c*off2,(rnd()-.5)*120,(rnd()-.5)*120,.55,3,'#ffd23f')}
@@ -722,6 +746,8 @@ function updateTruck(dt){
  if(nit&&rnd()<.9){const c=Math.cos(T.a),s=Math.sin(T.a);P('flame',T.x-c*48,T.y-s*48,-c*160+(rnd()-.5)*40,-s*160+(rnd()-.5)*40,.3,6+rnd()*4,TRL[plowTier()])}
  if(nit)R.shake=Math.max(R.shake,1.5);
  if(R.speedT>0&&rnd()<.7){const c=Math.cos(T.a),s=Math.sin(T.a);P('spark',T.x-c*40+(rnd()-.5)*30,T.y-s*40+(rnd()-.5)*30,-c*60,-s*60,.5,3+rnd()*3,rnd()<.5?'#ffd23f':'#fff3a0')}
+ if(R.combo>=2){const m=comboMul(R.combo),cols=m>=5?['#ff3d2e','#ffd23f','#ff7ad9']:['#ff8a1f','#ffd23f'];
+  for(let q=0;q<(m>=5?3:m>=3?2:1);q++){const a=rnd()*TAU,rx=46+rnd()*14;P('flame',T.x+Math.cos(a)*rx,T.y+Math.sin(a)*rx,(rnd()-.5)*40,-30-rnd()*50,.35,4+rnd()*4,cols[(rnd()*cols.length)|0])}}
  T.gear+=dt*(R.unload>0?9:2.2);
  return{vmax,nit};
 }
@@ -730,7 +756,7 @@ function smashBoulder(i){
  const v=60*earnMul()*b.hard;coins(b.x,b.y,v,5,rnd()<.4);txt(b.x,b.y-30,'+$'+fmt(v),'#9fe8ff',28);
 }
 function freeCar(c){
- c.st=1;c.t=0;R.rescued++;S.rescued++;R.combo++;R.comboT=8;if(R.combo===2)S.combos=(S.combos|0)+1;
+ c.st=1;c.t=0;R.rescued++;S.rescued++;R.combo++;R.comboT=10;if(R.combo===2)S.combos=(S.combos|0)+1;
  const vm=VIPM[c.type]||1,vip=vm>1,m=comboMul(R.combo),rew=45*earnMul()*m*vm;R.freed++;if(vip){R.speedT=Math.max(R.speedT,c.type==='gold'?12:7);if(c.type==='gold'){R.nitro=100;R.autoNitT=Math.max(R.autoNitT,4)}}coins(c.x,c.y,rew,vip?9:6,vip);sHorn();sparks(c.x,c.y,18,'#fff');
  confetti(c.x,c.y,vip?36:22);P('ring',c.x,c.y,0,0,.7,10,vip?'#ffd23f':'#9fe8ff');R.shake=Math.max(R.shake,vip?5:3);mis('rescue',1);
  txt(c.x,c.y-34,'+$'+fmt(rew),'#ffd23f',30);if(vip){txt(c.x,c.y-66,c.type==='gold'?TX().vipG:TX().vip,c.type==='gold'?'#ffd23f':'#ff9ad5',24);txt(c.x,c.y-96,'⚡ '+TX().superSpd,'#9fe8ff',20)}
@@ -741,7 +767,7 @@ function updateSnowmen(dt){
   if(Math.hypot(fx-s.x,fy-s.y)<44||Math.hypot(T.x-s.x,T.y-s.y)<42){snowmen.splice(i,1);shards(s.x,s.y,18);sparks(s.x,s.y,14,'#ffffff');confetti(s.x,s.y,12);sGift();R.shake=Math.max(R.shake,4);
    const v=60*earnMul();coins(s.x,s.y,v,5,rnd()<.3);txt(s.x,s.y-40,'⛄ +$'+fmt(v),'#ffffff',26);mis('smash',1)}}
 }
-function freeCarRival(c){c.st=1;c.t=0;R.freed++;R.combo=0;sHorn();txt(c.x,c.y-40,TX().rivSteal,'#ff6a6a',24);P('ring',c.x,c.y,0,0,.6,10,'#ff5a5a')}
+function freeCarRival(c){c.stolen=true;c.st=1;c.t=0;R.freed++;R.combo=0;sHorn();txt(c.x,c.y-40,TX().rivSteal,'#ff6a6a',24);P('ring',c.x,c.y,0,0,.6,10,'#ff5a5a')}
 function smashRival(){
  const r=RVL;if(!r)return;RVL=null;R.rivT=RIVAL.respawn;shards(r.x,r.y,34);sparks(r.x,r.y,36,'#ff8a3d');P('ring',r.x,r.y,0,0,.8,16,'#ff5a3d');sCrash();R.shake=Math.max(R.shake,12);mis('smash',1);
  const v=300*earnMul()*(1+city.i*.02);coins(r.x,r.y,v,12,true);confetti(r.x,r.y,30);txt(r.x,r.y-40,'+$'+fmt(v),'#ffd23f',38);banner(TX().rivHit,2000);
@@ -791,7 +817,14 @@ function updateCars(dt){
  R.carChk=(R.carChk||0)-dt;const chk=R.carChk<=0;if(chk)R.carChk=.18;
  for(let i=cars.length-1;i>=0;i--){const c=cars[i];c.ph+=dt*8;
   if(c.st===0){if(chk&&snowAround(c.x,c.y,2)<=(city.i<5?9:city.i<15?7:5)){if(RVL&&Math.hypot(c.x-RVL.x,c.y-RVL.y)<Math.min(230,Math.hypot(c.x-T.x,c.y-T.y)))freeCarRival(c);else freeCar(c)}}
-  else{c.t+=dt;c.v=Math.min(200,c.v+170*dt);const nx=c.x+Math.cos(c.a)*c.v*dt,ny=c.y+Math.sin(c.a)*c.v*dt;if(isRoad(nx,ny)&&nx>20&&ny>20&&nx<WW-20&&ny<WH-20){c.x=nx;c.y=ny}else c.v=0;if(c.t>3.2)cars.splice(i,1)}}
+  else{c.t+=dt;c.v=Math.min(200,c.v+170*dt);const nx=c.x+Math.cos(c.a)*c.v*dt,ny=c.y+Math.sin(c.a)*c.v*dt;if(isRoad(nx,ny)&&nx>20&&ny>20&&nx<WW-20&&ny<WH-20){c.x=nx;c.y=ny}else c.v=0;if(!c.stolen&&c.v>20){c.drop=(c.drop||0)-dt;if(c.drop<=0){c.drop=.45;picks.push({x:c.x-Math.cos(c.a)*c.L*.7,y:c.y-Math.sin(c.a)*c.L*.7,vx:(rnd()-.5)*50,vy:(rnd()-.5)*50,v:3*earnMul()*comboMul(R.combo),k:'coin',t:0})}}if(c.t>4.5)cars.splice(i,1)}}
+}
+function openSurprise(q){
+ const ar=S.lang==='ar';let m;
+ if(q.k==='crate'){m=ar?'💰 صندوق دهب!':'💰 GOLD CRATE!';const v=260*earnMul();coins(q.x,q.y,v,12,true);txt(q.x,q.y-40,'+$'+fmt(v),'#ffd23f',34);confetti(q.x,q.y,26)}
+ else if(q.k==='nitro'){m=ar?'🔥 نيترو ببلاش!':'🔥 FREE NITRO!';R.nitro=100;R.freeNitT=7;shards(q.x,q.y,16);sparks(q.x,q.y,24,'#6fd8ff')}
+ else{m=ar?'🧲 مغناطيس 10 ثواني!':'🧲 MAGNET 10s!';R.magT=10;sparks(q.x,q.y,30,'#ff6ad5')}
+ banner(m,2000);P('ring',q.x,q.y,0,0,.8,14,'#ffd23f');sGift();R.shake=Math.max(R.shake,4);
 }
 function updatePicks(dt){
  const mr=magnetR();
@@ -804,6 +837,11 @@ function updatePicks(dt){
  }
  R.coinT+=dt;if(R.coinT>.5){R.coinT=0;if(R.coinAcc>0){txt(T.x,T.y-60,'+$'+fmt(R.coinAcc),'#ffd23f',24);R.coinAcc=0}}
  R.streakT-=dt;if(R.streakT<=0)R.streak=0;
+ // hidden surprises under the snow
+ for(let i=surp.length-1;i>=0;i--){const q=surp[i],ci=Math.floor(q.x/CS),cj=Math.floor(q.y/CS);
+  if(snow[cj*GX+ci]){if(rnd()<dt*1.6)P('spark',q.x+(rnd()-.5)*24,q.y+(rnd()-.5)*24,0,-25,.6,2.5,'#ffe27a');continue}
+  surp.splice(i,1);openSurprise(q)}
+ if(R.magT>0){R.magT-=dt;if(rnd()<dt*25){const a=rnd()*TAU;P('spark',T.x+Math.cos(a)*80,T.y+Math.sin(a)*80,-Math.cos(a)*150,-Math.sin(a)*150,.45,3,'#ff6ad5')}}
  // reveal treasure
  for(let i=treas.length-1;i>=0;i--){const t=treas[i],ci=Math.floor(t.x/CS),cj=Math.floor(t.y/CS);
   if(!snow[cj*GX+ci]&&!snow[cj*GX+ci+1]&&!snow[(cj+1)*GX+ci]){treas.splice(i,1);const v=(t.gem?220:110)*earnMul();picks.push({x:t.x,y:t.y,vx:0,vy:0,v,k:t.gem?'gem':'gold',t:0});sparks(t.x,t.y,14,t.gem?'#9ff':'#ffe27a');tone(1400,.2,'sine',.12)}}
@@ -1206,7 +1244,7 @@ function render(now){
  for(const gf of gifts)drawGift(g,gf,t);
  if(rw>0&&rh>0){g.globalAlpha=.95;g.drawImage(snowC,sx0,sy0,rw,rh,sx0,sy0,rw,rh);g.globalAlpha=1}
  // free cars on top
- for(const c of cars){if(c.st!==0)drawCar(g,c,c.t>2.2?Math.max(0,1-(c.t-2.2)):1)}
+ for(const c of cars){if(c.st!==0)drawCar(g,c,c.t>3.5?Math.max(0,1-(c.t-3.5)):1)}
  // glints + SOS beacons
  for(const tr of treas){const a=.5+.5*Math.sin(t*4+tr.x);g.fillStyle=`rgba(255,240,160,${.25+a*.6})`;g.fillRect(tr.x-1.5,tr.y-8*a-2,3,16*a+4);g.fillRect(tr.x-8*a-2,tr.y-1.5,16*a+4,3)}
  for(const gf of gifts){const a=.5+.5*Math.sin(t*5+gf.ph);g.fillStyle=`rgba(255,120,230,${.3+a*.6})`;g.beginPath();g.arc(gf.x,gf.y-6*a,3+3*a,0,TAU);g.fill();g.fillRect(gf.x-1,gf.y-14-5*a,2,10+6*a);g.fillRect(gf.x-9-3*a,gf.y-1,18+6*a,2)}
@@ -1291,7 +1329,7 @@ function drawArrow(g,t){
  else if(R.t<30||R.rescued===0){let b=1e9;for(const c of cars)if(c.st===0){const d=Math.hypot(c.x-T.x,c.y-T.y);if(d<b){b=d;tg=c}}}
  if(!tg)return;
  const sx=w2sx(tg.x),sy=w2sy(tg.y),m=46;
- if(sx>m&&sx<W-m&&sy>m&&sy<H-m){if(tg===MEL||tg===chest||Math.hypot(tg.x-T.x,tg.y-T.y)<80)return;g.fillStyle=col;g.beginPath();const b=Math.sin(t*6)*5;g.moveTo(sx,sy-50+b);g.lineTo(sx-12,sy-70+b);g.lineTo(sx+12,sy-70+b);g.closePath();g.fill();return}
+ if(sx>m&&sx<W-m&&sy>m&&sy<H-m){if((tg===MEL&&!(city.i===0&&Math.hypot(tg.x-T.x,tg.y-T.y)>MEL.r+40))||tg===chest||Math.hypot(tg.x-T.x,tg.y-T.y)<80)return;g.fillStyle=col;g.beginPath();const b=Math.sin(t*6)*5;g.moveTo(sx,sy-50+b);g.lineTo(sx-12,sy-70+b);g.lineTo(sx+12,sy-70+b);g.closePath();g.fill();return}
  const a=Math.atan2(sy-H/2,sx-W/2),ex=clamp(W/2+Math.cos(a)*W,m,W-m),ey=clamp(H/2+Math.sin(a)*H,m+60,H-m-60);
  g.save();g.translate(ex,ey);g.rotate(a);g.fillStyle=col;g.strokeStyle='#0a1626';g.lineWidth=3;g.beginPath();g.moveTo(16,0);g.lineTo(-10,-14);g.lineTo(-4,0);g.lineTo(-10,14);g.closePath();g.stroke();g.fill();g.restore();
 }
@@ -1557,6 +1595,8 @@ tierSeen=plowTier();
 initDaily();startCity(clamp(S.city|0,0,Math.min(NC-1,S.maxCity|0)));
 renderStatic();updateHud();
 lastT=performance.now();requestAnimationFrame(frame);
+{const tt=$('title');setPaused(true);try{if(S.lang==='ar'){$('tSub').textContent='اكسح الثلج · أنقذ العربيات · حوّله لفلوس';$('tPlay').textContent='العب'}}catch(e){}
+ $('tPlay').onclick=()=>{auInit();try{sClick()}catch(e){}tt.style.transition='opacity .35s';tt.style.opacity=0;setTimeout(()=>tt.remove(),380);setPaused(false)}}
 setTimeout(tourBoot,700); /* instant play: no popups at start, network work runs after the first frames */
 })();
 </script>
