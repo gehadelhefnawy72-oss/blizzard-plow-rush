@@ -58,7 +58,7 @@ canvas#c{position:fixed;inset:0;display:block}
 .modal.open{display:flex}
 .panel{background:linear-gradient(#13263d,#0b1828);border:3px solid #3d6a94;border-radius:20px;max-width:760px;width:100%;max-height:calc(var(--sh,1vh)*94);overflow:auto;padding:16px 18px;position:relative;box-shadow:0 0 0 4px #091321,0 20px 60px #000}
 .panel h2{margin:0 0 6px;font:900 28px Impact,'Arial Black',sans-serif;color:var(--yl);letter-spacing:.5px}
-.panel .x{position:absolute;top:10px;right:12px;width:40px;height:40px;border-radius:12px;border:2px solid #3d6a94;background:#0b1828;color:var(--ice);font-size:20px;font-weight:900}
+.panel .x{position:absolute;z-index:10;pointer-events:auto;touch-action:manipulation;top:10px;right:12px;width:40px;height:40px;border-radius:12px;border:2px solid #3d6a94;background:#0b1828;color:var(--ice);font-size:20px;font-weight:900}
 .panel[dir=rtl] .x{right:auto;left:12px}
 .m2{font:900 22px Impact,'Arial Black',sans-serif;color:var(--or);margin-bottom:10px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
