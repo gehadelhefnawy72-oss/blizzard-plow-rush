@@ -427,7 +427,7 @@ const S={money:0,up:{},city:0,maxCity:0,lang:'en',sound:true,rescued:0,streak:0,
 UP.forEach(u=>S.up[u.id]=0);
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){for(const k in d)if(k!=='up')S[k]=d[k];if(d.up)for(const k in d.up)S.up[k]=d.up[k]}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-if(!S.rotV){S.rot=1;S.rotV=1} /* one-time: default to landscape (16:9) like the scrap game; player can still switch with the rotate button */
+if(S.rotV!==2){S.rot=0;S.rotV=2} /* v2: default = AUTO, follows the phone (portrait or landscape); player can still force a mode with the rotate button */
 const TX=()=>I18N_();const I18N_=()=>I18[S.lang]||I18.en;
 const L=id=>S.up[id]|0;
 const LE=id=>{const l=S.up[id]|0;return l<=10?l:10+(l-10)*.5}; /* levels past 10 give half effect on speed/size stats so the game stays controllable */
@@ -1566,6 +1566,9 @@ function resize(){
 addEventListener('resize',resize);
 function refit(){resize();setTimeout(resize,150);setTimeout(resize,450)}
 addEventListener('orientationchange',refit);
+try{const mq=matchMedia('(orientation:portrait)');mq.addEventListener?mq.addEventListener('change',refit):mq.addListener&&mq.addListener(refit)}catch(e){}
+try{if(screen.orientation&&screen.orientation.addEventListener)screen.orientation.addEventListener('change',refit)}catch(e){}
+try{if(window.ResizeObserver)new ResizeObserver(()=>resize()).observe(document.documentElement)}catch(e){}
 if(window.visualViewport)visualViewport.addEventListener('resize',resize);
 try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch(e){}
 let saveT=0,hudAcc=0,doneAcc=0;
